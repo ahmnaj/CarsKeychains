@@ -23,6 +23,9 @@ pip install -r requirements.txt   # CadQuery; takes ~10 min on a fresh cloud mac
 - `tools/overlay.py <car.py> <photo> <png> [x0 y0 x1 y1]` – draws the car's polygons over its photo to check the trace (5x enlarged; give a box for big photos). Save the full-face overlay as `out/overlay.png` for the hand-over.
 - `tools/seam_map.py <photo> <png> x0 y0 x1 y1 [scale] [gain]` – local-contrast view with a pixel grid: seams show as crisp dark lines, folds stay soft. Use it to find every panel line before tracing any.
 - `tools/ends_view.py <car.py> <png> [x y [r]]` – close-ups of the built model at every groove end (or round one photo px), body light and black dark. Look at every tile before hand-over.
+- `tools/thin_view.py <car.py> <png> [min_mm]` – finds every detail under 0.3 mm in the finished
+  top surface (ribs, slats, rims, walls between inlays and holes, gaps, steps) and lists it in photo
+  px. Run it before every hand-over (see Printable widths).
 - `cars/<car>/` – one folder per car: `spec.json` or `car.py`, plus `out/`.
 
 ## Spec format
@@ -45,6 +48,10 @@ A `car.py` must define `spec()` returning this dict; build it with helpers from 
 (a black area plus the void over it), vertical grille fins with see-through slots, and folds
 made by a void over the body color. On a black car the painted body stays its own part
 (`body_black`) so the owner can give it its own filament.
+`cars/toyota_rav4_2022/car.py` is the third (red car, 1611x2000 photo): it adds clipping of
+patterns to a grille (`clipped`, `offset`, `hull`), see-through hexagon cells with notched
+half-cells, `slat_gaps()` for vents whose real slats are too fine, and a dark-grey unpainted
+lower bumper told apart from the paint by its colour cast (paint has a slight blue tint).
 
 ## House style
 
@@ -95,7 +102,33 @@ is complete and follows the same rules (base 1.5, parts from 1.5, bumper 3.6, Ø
   glue a logo into it (Prius: 6.0 x 4.3 mm oval, top at 2.7 in a 3.0 face). The older
   models with modeled logos (Ioniq 6, SL) are not the pattern to follow.
 - The license plate is not modeled: the owner adds it from a Bambu Studio template.
-- Smallest features: about 0.4 mm slots and 0.5 mm wide trim lines.
+- Smallest features: about 0.4 mm slots and 0.5 mm wide trim lines (see Printable widths).
+
+## Printable widths (the owner prints with a 0.2 mm nozzle)
+
+Learned on the RAV4. Nothing in the finished top surface may be thinner than 0.3 mm: raised
+ribs, bars, slats and rims; the black wall left between an inlay, a see-through hole and the
+edge of its housing; the floor strip between two raised parts; and any step strip. Keep the
+looser older limits where they are wider: 0.6 mm for free-standing fins between see-through
+slots, 0.55 mm for see-through slots, 0.40 mm grooves.
+
+- Where the car's detail is finer than that (vent slats 0.4 mm apart, thin grille bars), do not
+  drop it and do not draw it at its real size: use fewer, thicker elements spread evenly over
+  the same area, 0.35 mm wide and 0.35 mm apart (`slat_gaps()` in the RAV4 car.py; the RAV4
+  vents have 11 slats where the car has about 19). Say in the hand-over where you did this.
+- Rims and frames round a grille, vent or lamp: at least 7 photo px at the usual scale (0.3 mm).
+  A strip left between a rim and the first row of cells that would be thinner than 0.3 mm
+  becomes part of the rim (same height) instead.
+- Inlays and holes keep at least 0.3 mm of housing between them and from the housing edge;
+  move or shrink the inlay a pixel or two rather than leave a hairline wall.
+- Clip patterns to the true inner outline (`offset`), not a convex hull; a hull bulges past
+  concave edges and leaves hairline strips.
+- Pieces that only fill out a rim or frame (same colour and height) should overlap into it by a
+  few px, not share its edge exactly: exactly shared edges made OpenCascade drop material.
+  Cut slots out of a raised area (`slat_gaps`) rather than adding many slats on a floor.
+- Run `tools/thin_view.py` before hand-over. Only the narrow tips of shapes that taper to a
+  point may stay red (up to about 1 mm long: wedges between a groove and a lamp, the ends of
+  a tapering facet, the keyring fillets, the horns of notched cells); anything else is fixed.
 
 ## What the owner expects (learned on the Mazda 3)
 
@@ -156,6 +189,7 @@ rules come from that review; follow them from the first version.
   dark opening in a brightened crop to where it really ends.
 - Free-standing fins and bars between see-through slots: at least 0.6 mm wide (0.42 mm on
   the Epiq was too fragile for the owner); slots between them can go down to about 0.55.
+- Parking sensors are not modeled (the owner confirmed on the RAV4).
 - Only grooves the car has. The Epiq has no hood-fender line (its hood runs out to the
   edge); the owner had it removed. A bright or dark edge at the side of the hood is not
   proof of a seam: look for it in other photos of the car or ask.
@@ -189,6 +223,8 @@ rules come from that review; follow them from the first version.
 6. Before hand-over check every body: valid, the expected number of separate solids, and
    no slivers (solids under about 0.1 mm3), and that no part pokes outside the silhouette
    (compare bounding boxes). A void may overrun the outline; a black floor may not.
+   Then run `tools/thin_view.py` and fix everything it lists except taper tips (see
+   Printable widths).
 
 ## Making a new car
 

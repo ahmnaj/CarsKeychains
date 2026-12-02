@@ -14,6 +14,9 @@ and the skid plate, told apart from the paint by its colour cast in the photo) i
 Panel lines (hood shut line, hood-fender and fender-bumper lines, the seam round the
 unpainted lower bumper, the cladding seam, the skid plate seam and the tow-hook cover) are
 0.40 mm grooves; hard edges in the bumper are 0.2 mm steps. The Toyota logo is a blank badge.
+Printed with a 0.2 mm nozzle, so nothing is thinner than 0.3 mm: the side vents get 11 slats
+0.35 mm wide and apart where the car has about 19, the grille rims and bars are at least
+0.3 mm. Parking sensors are left off (owner's choice).
 """
 import math
 import sys
@@ -26,6 +29,8 @@ CX, BOT = 805.2, 1480.0         # symmetry axis and lowest point of the skid pla
 S = 62.5 / 1358.0               # mm per photo pixel
 TOP = 850.0                     # where the hood is cut off (px)
 GROOVE_W = 0.40 / S             # panel-line grooves are 0.40 mm wide
+MIN_W = 0.30 / S                # thinnest rib, slat, rim, wall or gap that prints with a 0.2 nozzle
+SLAT_W = 0.35 / S               # slats where the car's are finer: fewer, 0.35 wide, 0.35 apart
 
 
 def mm(pts):
@@ -296,18 +301,67 @@ def inset(region, d):
     return out
 
 
+def offset(poly, d):
+    """Polygon moved d px inwards along its vertex normals (for smooth, mildly concave outlines)."""
+    sa = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]))
+    out, n = [], len(poly)
+    for i, (x, y) in enumerate(poly):
+        (ax, ay), (bx, by) = poly[i - 1], poly[(i + 1) % n]
+        normals = []
+        for ex, ey in ((x - ax, y - ay), (bx - x, by - y)):
+            m = math.hypot(ex, ey) or 1.0
+            normals.append((-ey / m, ex / m) if sa > 0 else (ey / m, -ex / m))
+        nx, ny = normals[0][0] + normals[1][0], normals[0][1] + normals[1][1]
+        m = math.hypot(nx, ny) or 1.0
+        nx, ny = nx / m, ny / m
+        k = d / max(nx * normals[0][0] + ny * normals[0][1], 0.5)
+        out.append((x + nx * k, y + ny * k))
+    return out
+
+
+def convex(poly):
+    sa = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]))
+    return all(((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) * sa >= -1e-9
+               for a, b, c in zip(poly, poly[1:] + poly[:1], poly[2:] + poly[:2]))
+
+
 def area(poly):
     return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]))) / 2
 
 
-def clipped(shapes, region, min_area=40.0):
-    """Clip each px polygon to the convex region, drop crumbs (40 px2 = 0.085 mm2)."""
-    out = []
+def perimeter(poly):
+    return sum(math.dist(a, b) for a, b in zip(poly, poly[1:] + poly[:1]))
+
+
+def clipped(shapes, region, min_w=MIN_W):
+    """Clip each px polygon to the convex region; drop pieces too thin to print."""
+    out, h = [], hull(region)
     for s in shapes:
-        c = clip_convex(s, region)
-        if c and area(c) >= min_area:
+        # a convex piece clips the (possibly concave) region; anything else uses its hull
+        c = clip_convex(region, s) if convex(s) else clip_convex(s, h)
+        if c and width(c) >= min_w - 0.01:
             out.append(c)
     return out
+
+
+def width(poly):
+    """Width of a piece: the short side of the rectangle with its area and perimeter."""
+    h, a = perimeter(poly) / 2, area(poly)
+    return (h - math.sqrt(max(h * h - 4 * a, 0))) / 2
+
+
+def slat_gaps(region, w=SLAT_W):
+    """The gaps between horizontal slats across a region, slats w wide and w apart, centred in
+    its height (for vents whose real slats are too fine to print: fewer, thicker ones). Cut
+    them out of a raised black area and the slats are what is left; a margin at the top or
+    bottom too thin to print stays part of the rim."""
+    y0, y1 = min(y for _, y in region), max(y for _, y in region)
+    n = int((y1 - y0 - w) // (2 * w))
+    top = (y0 + y1) / 2 - (2 * n - 1) * w / 2
+    edges = [y0 - 1] + [top + w * k for k in range(2 * n)] + [y1 + 1]
+    x0, x1 = min(x for x, _ in region) - 5, max(x for x, _ in region) + 5
+    return clipped([[(x0, a), (x1, a), (x1, b), (x0, b)] for a, b in zip(edges[::2], edges[1::2])],
+                   region)
 
 
 def ellipse(cx, cy, a, b, n=72):
@@ -369,8 +423,8 @@ DRL = [(231, 902), (249, 903), (251, 927), (275, 935), (300, 942), (325, 948), (
        (375, 960), (395, 964), (408, 957), (430, 952), (433, 958), (413, 966), (410, 976),
        (395, 976), (375, 971), (350, 965), (325, 959), (300, 953), (275, 946), (255, 940),
        (240, 936), (231, 931)]                                   # white light guide
-AMBER = [(214, 884), (221, 880), (224, 890), (224, 962), (220, 968), (214, 962), (213, 900)]
-EYE = (291, 969, 14)                                             # projector lens
+AMBER = [(216, 893), (222, 889), (224, 897), (224, 962), (220, 967), (214, 962), (213, 905)]
+EYE = (291, 971, 13)                                             # projector lens
 
 # hood shut line (darkest pixels), from the headlight to the centre
 SHUT = [J, (360, 908.5), (380, 908), (400, 907.6), (420, 907.2), (440, 906.8), (460, 906.4),
@@ -425,7 +479,7 @@ GRILLE = [(CX, 997), (700, 997.1), (600, 997.7), (560, 998), (540, 999), (528, 1
           (CX, 1157.3)]
 G_RIM = 9                           # raised black rim inside the border
 HEX_ROWS = [(1010, 1024), (1051, 1064.5), (1092, 1105.5), (1133, 1146)]   # see-through cells
-BANDS = [(1007, 1029.5), (1046.5, 1069.5), (1087.5, 1110), (1127, 1150)]  # slats round them
+BANDS = [(y0 - 7, y1 + 7) for y0, y1 in HEX_ROWS]                         # slats round them
 HEX_X = [CX - 101.6 * k for k in range(5)]                                # cell / divider x
 HEX_HALF, HEX_TIP = 28.5, 7
 
@@ -450,11 +504,10 @@ PANEL_TOP = [(CX, 1276), (690, 1276), (600, 1276.8), (540, 1277.6), (510, 1278.5
              (480, 1283), (474, 1286), (465, 1292), (457, 1298), (451, 1304), (445, 1310),
              (439, 1316), (433, 1322), (429, 1328), (425, 1334), (420, 1340), (414, 1346),
              (409, 1352), (405, 1358), (402, 1365), (400, 1371.5)]
-LEDGE_TOP = [(CX, 1390.5), (470, 1390), (450, 1387), (440, 1381), (433, 1373.5)]
+LEDGE_TOP = [(CX, 1388.5), (470, 1388), (450, 1385.5), (440, 1380.5), (433, 1373.5)]  # 0.3 mm above the seam
 LOWER_GRILLE = [(CX, 1319.5), (500, 1320), (480, 1320.5), (466, 1325), (456, 1331), (447, 1339),
-                (440, 1347), (435, 1356), (432, 1365), (433, 1373.5), (438, 1379), (447, 1383),
-                (460, 1384.5), (CX, 1384.5)]
-LG_BARS = [(1338.5, 1344.5), (1358, 1364)]
+                (440, 1347), (435, 1356), (432, 1365)] + LEDGE_TOP[::-1]
+LG_BARS = [(1338, 1345), (1357.5, 1364.5)]
 LG_POSTS = [573, 650, 727.5, CX]
 LG_FILL = 498                       # left of this the lower grille is closed
 SKID_LINE = [(CX, 1400.8), (740, 1400.7), (650, 1400.7), (560, 1400.6), (500, 1400.2), (440, 1400),
@@ -521,22 +574,30 @@ def spec():
     # --- grille ------------------------------------------------------------------
     grille = sym(GRILLE)
     g_out = hull(GRILLE + flip(GRILLE))
-    g_in = inset(g_out, G_RIM)
+    g_in = offset(GRILLE + flip(GRILLE)[1:-1], G_RIM)
     rim = layer("Grille rim", "black", 0, 2.8, grille, holes=[mm(g_in)])
     xs = [x for x in HEX_X] + [2 * CX - x for x in HEX_X[1:]]
     xs += [xs[-1] + 101.6, HEX_X[-1] - 101.6]
     slats = clipped([[(300, a), (1310, a), (1310, b), (300, b)] for a, b in BANDS], g_in)
     posts = clipped([[(x - 4.5, b0), (x + 4.5, b0), (x + 4.5, a1), (x - 4.5, a1)]
                      for x in xs for (_, b0), (a1, _) in zip(BANDS, BANDS[1:])], g_in)
+    # the slat strip between the rim and the top and bottom rows of cells would be too thin
+    # beside the rim: raise it to the rim's height so the two read as one
+    rim_strips = clipped([[(300, BANDS[0][0] - 10), (1310, BANDS[0][0] - 10), (1310, HEX_ROWS[0][0] + 1),
+                           (300, HEX_ROWS[0][0] + 1)],
+                          [(300, HEX_ROWS[-1][1] - 1), (1310, HEX_ROWS[-1][1] - 1), (1310, 1180),
+                           (300, 1180)]], offset(GRILLE + flip(GRILLE)[1:-1], 4), min_w=0)
     cells = clipped([hexcell(x, y0, y1, HEX_HALF, HEX_TIP) for x in xs for y0, y1 in HEX_ROWS], g_in)
-    halves = clipped([notched(x + HEX_HALF - HEX_TIP + 3, x + 101.6 - HEX_HALF + HEX_TIP - 3,
+    gap = 10                    # 0.33 mm square to the slanted hexagon ends
+    halves = clipped([notched(x + HEX_HALF - HEX_TIP + gap, x + 101.6 - HEX_HALF + HEX_TIP - gap,
                               y0 + 1, y1 - 1, HEX_TIP) for x in sorted(xs)[:-1] for y0, y1 in HEX_ROWS],
                      g_in)
 
     # --- lower grille --------------------------------------------------------------
     lgr = sym(LOWER_GRILLE)
     lg_out = hull(LOWER_GRILLE + flip(LOWER_GRILLE))
-    lg_in = inset(lg_out, 5)
+    lg_in = inset(lg_out, 7)
+    lg_frame = clipped([[(300, 1377.5), (1310, 1377.5), (1310, 1400), (300, 1400)]], inset(lg_out, 3))
     lg_bars = clipped([[(300, a), (1310, a), (1310, b), (300, b)] for a, b in LG_BARS], lg_in)
     lg_posts = clipped([[(x - 4, 1300), (x + 4, 1300), (x + 4, 1400), (x - 4, 1400)]
                         for x0 in LG_POSTS for x in {x0, 2 * CX - x0}], lg_in)
@@ -547,7 +608,8 @@ def spec():
     # --- vents, lamps, badge ------------------------------------------------------------
     v_out = hull(VENT)
     vent_l, vent_r = pair(VENT)
-    v_in = inset(v_out, 6)
+    v_in = offset(VENT, 7)
+    v_gaps = slat_gaps(v_in)
     hl_l, hl_r = pair(HEADLIGHT)
     drl_l, drl_r = pair(DRL)
     amber_l, amber_r = pair(AMBER)
@@ -610,13 +672,15 @@ def spec():
         *[layer("Grille slat", "black", 0, 2.6, mm(p)) for p in slats + posts],
         *[layer("Grille half cells", "void", 2.3, 4.0, mm(p)) for p in halves],
         rim,
+        *[layer("Grille rim", "black", 0, 2.8, mm(p)) for p in rim_strips],
         *[layer("Grille opening", "void", 0, 4.0, mm(p)) for p in cells],
         *sunk("Lower grille", 2.0, lgr),
         *[layer("Lower grille bar", "black", 0, 2.4, mm(p)) for p in lg_bars + lg_posts + lg_fill],
         layer("Lower grille rim", "black", 0, 2.6, lgr, holes=[mm(lg_in)]),
+        *[layer("Lower grille rim", "black", 0, 2.6, mm(p)) for p in lg_frame],
         *sunk("Vent L", 2.4, vent_l),
         *sunk("Vent R", 2.4, vent_r),
-        *[layer("Vent slats", "void", 2.0, 4.0, mm(p)) for p in (v_in, flip(v_in))],
+        *[layer("Vent slot", "void", 2.0, 4.0, q) for p in v_gaps for q in both(p)],
         *sunk("Badge", SURFACE - BADGE_RECESS, badge),
         *[layer(f"Panel line {n} (gap)", "void", z, 4.0, g) for n, z, g in gaps],
         *[layer("Tow-hook cover line (gap)", "void", 2.5, 4.0, o, holes=[i]) for o, i in cover],
