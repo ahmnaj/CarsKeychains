@@ -1,6 +1,7 @@
-"""MG front (the grey car of reference/mg_front.webp), body color grey.
+"""MG3 front, body color grey.
 
-Traced from the owner's straight-on studio photo (reference/mg_front.webp, 928x1152 px). The
+Traced from the owner's straight-on studio photo (reference/mg_front.webp, 928x1152 px; a second
+photo of a blue MG3, reference/mg3_front2.webp, was used for the badge's shape). The
 photo is small, so a pixel here is 0.085 mm: every line below was measured, not drawn by eye
 (darkest pixel of each seam on a local-contrast image, steepest brightness change for folds
 and edges, both sides of the car compared and agreeing). The car is symmetric about x=463.75
@@ -435,8 +436,13 @@ DRL = [(137, 514.8)] + [(x, y + 9.5) for x, y in HL_TOP[2:] if x <= 190]   # whi
 AMBER = [(204, 566.5), (222, 568.5), (240, 570.8), (258, 573), (265, 575.5), (258, 579.3), (240, 580.6),
          (222, 580.2), (205, 579.2), (202, 573)]                       # indicator
 EYE = (163.5, 557.5, 13)                                               # projector (see-through)
-BADGE = [(CX - 11, 529.5), (CX + 11, 529.5), (CX + 24.5, 541.5), (CX + 24.5, 555), (CX + 11.5, 567),
-         (CX - 11.5, 567), (CX - 24.5, 555), (CX - 24.5, 541.5)]       # MG octagon: blank badge
+# MG octagon: blank badge. Both photos show it foreshortened, as it sits on a nose sloping back:
+# its 45 degree corners measure 13.5 px across but only 12 down. Unsquashed by 13.5/12 (true shape
+# about 1.16:1), top kept where it is, 0.3 mm below the hood line groove.
+BADGE_Y = lambda y: 529.5 + (y - 529.5) * 13.5 / 12
+BADGE = [(CX - 11, 529.5), (CX + 11, 529.5), (CX + 24.5, BADGE_Y(541.5)), (CX + 24.5, BADGE_Y(555)),
+         (CX + 11.5, BADGE_Y(567)), (CX - 11.5, BADGE_Y(567)), (CX - 24.5, BADGE_Y(555)),
+         (CX - 24.5, BADGE_Y(541.5))]
 
 # the long fold that runs from the hood down beside the nose (the centre is proud), and the
 # crease under the nose where the bumper face turns down towards the grille (steepest
@@ -782,4 +788,4 @@ def spec():
     colors = {"black": [0.02, 0.02, 0.02], "body_grey": [0.749, 0.749, 0.749],
               "dark_grey": [0.271, 0.271, 0.271], "white": [0.961, 0.961, 0.961],
               "orange": [0.867, 0.486, 0.059]}
-    return {"name": "mg", "colors": colors, "layers": finish(layers)}
+    return {"name": "mg3", "colors": colors, "layers": finish(layers)}

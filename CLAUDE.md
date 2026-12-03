@@ -58,7 +58,7 @@ lower bumper told apart from the paint by its colour cast (paint has a slight bl
 ends), `untangle()` for inward offsets that loop at a narrow tip, and a groove whose two ends both
 leave through the straight top edge (clip it to the edge instead of using `groove()`, whose caps
 would join the ends).
-`cars/mg/car.py` is the fifth (grey MG, small 928x1152 photo, 0.085 mm per px): a grille of curved
+`cars/mg3/car.py` is the fifth (grey MG3, small 928x1152 photo, 0.085 mm per px): a grille of curved
 rails, posts and swept blades built as one lattice with see-through triangular gaps between them
 (`grille_parts`), `opened()`/`grow()` to drop see-through pieces with no room for a 0.55 mm slot and
 bevel pointed tips to a printable width, and patterns clipped to the smoothed outlines (the same
