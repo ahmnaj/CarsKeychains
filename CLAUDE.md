@@ -58,6 +58,14 @@ lower bumper told apart from the paint by its colour cast (paint has a slight bl
 ends), `untangle()` for inward offsets that loop at a narrow tip, and a groove whose two ends both
 leave through the straight top edge (clip it to the edge instead of using `groove()`, whose caps
 would join the ends).
+`cars/mg/car.py` is the fifth (grey MG, small 928x1152 photo, 0.085 mm per px): a grille of curved
+rails, posts and swept blades built as one lattice with see-through triangular gaps between them
+(`grille_parts`), `opened()`/`grow()` to drop see-through pieces with no room for a 0.55 mm slot and
+bevel pointed tips to a printable width, and patterns clipped to the smoothed outlines (the same
+curves `finish` makes) so nothing pokes into the body. Two lessons from it: a part lower than the
+body (the splitter band) needs the void above it (`sunk`), or a 0.2 mm skin of body colour covers
+it; and the body layer must not share the bottom silhouette with a later black part (each polygon
+is simplified on its own and the two copies leave crumbs): stop it inside the part below.
 
 ## House style
 
