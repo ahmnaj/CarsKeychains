@@ -14,7 +14,10 @@ with a silver trim strip. Panel lines (the hood shut line, which comes down from
 windscreen and runs on along the crease above the light bar, and the seam round the unpainted
 lower bumper) are 0.40 mm grooves; hard edges (the bumper fold beside the headlight, the
 crease under the light bar, the top of the band) are 0.2 mm steps. The VW logo is a blank
-badge. The lower grille mesh is see-through in the middle and closed towards the ends, as on
+badge. A second photo of the car (reference/vw_id4_front2.jpg, sunlit, plate fitted) was used
+for the small details: the light bar's white line, which runs on from the headlight's light
+guide round the lamp tip to the badge, and the thin black strip that joins the two intakes
+above the band (hidden by the plate there, measured in the first photo). The lower grille mesh is see-through in the middle and closed towards the ends, as on
 the car; its webs are 0.45 mm. Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm.
 """
 import math
@@ -461,13 +464,16 @@ HEADLIGHT = HL_TOP + HL_BOT + HL_SIDE
 DRL = [(358, 1078), (357, 1100), (359, 1120), (362, 1137), (368, 1149), (385, 1156.5),
        (410, 1161), (440, 1165), (470, 1166.5), (500, 1166), (530, 1164), (560, 1159),
        (590, 1152), (612, 1146)]                                # white light guide (centre line)
+# the light bar's white line: it carries on from the light guide round the lamp tip to the
+# badge (both photos; set 0.35 mm below the bar's top so its black lip stays 0.3 mm wide)
+BAR_LINE = [(600, 1149.5), (612, 1146.5), (630, 1146.5), (700, 1146.5), (800, 1146.5), (885, 1146.5)]
 MATRIX = [(379, 1097), (395, 1099), (402, 1101), (407, 1143), (385, 1143)]   # LED matrix
 EYE = (440.5, 1128, 24)                                          # projector lens (see-through)
 
 # light bar from the headlight tip to the badge, with its upper lip
 BAR = [(632, 1134), (650, 1134.5), (700, 1135.6), (760, 1136), (830, 1135.8), (900, 1135.8),
        (900, 1165.1), (830, 1165.2), (760, 1164.7), (700, 1163.3), (660, 1161.6), (632, 1161)]
-BAR_LOW = [(640, 1145.5), (900, 1145.5), (900, 1165.1), (830, 1165.2), (760, 1164.7),
+BAR_LOW = [(640, 1150), (900, 1150), (900, 1165.1), (830, 1165.2), (760, 1164.7),
            (700, 1163.3), (660, 1161.6), (640, 1161.3)]
 BADGE = (CX, 1160, 51)              # VW emblem: blank badge in its outline
 BADGE_JOIN = 27                     # half width over which the badge meets the hood line
@@ -480,11 +486,14 @@ FOLD = [(337.5, 1167), (338.6, 1180), (339.9, 1195), (342.1, 1210), (345.5, 1225
 IN_LEFT = [(366, 1300), (359, 1308), (354, 1318), (352, 1330), (351.5, 1345), (351, 1360),
            (349, 1375), (347, 1390), (345.5, 1405), (344.5, 1420), (344.5, 1430), (345.5, 1440),
            (348, 1445.5)]
+# the intakes are joined by a thin black strip above the band, right across the car (its top
+# is where the paint's blue tint ends; the second photo shows it beside the plate)
 IN_TOP = [(366, 1300), (373, 1296), (380, 1294.3), (400, 1293.5), (420, 1296.5), (440, 1300.5),
           (460, 1305.1), (480, 1309.8), (500, 1314.8), (512, 1318.2), (520, 1320.4), (540, 1327),
-          (560, 1335), (580, 1339), (600, 1343), (615, 1344.6), (627, 1346)]
-IN_END = (627, 1378.1)              # its right end meets the top of the bumper band
-BAND_TOP = [(CX, 1379), (760, 1379), (700, 1378.6), (640, 1378.1), IN_END, (600, 1378.3),
+          (560, 1335), (580, 1339), (600, 1343.5), (620, 1348.5), (640, 1352.5), (680, 1355.3),
+          (720, 1357.5), (800, 1360), (860, 1360.8), (CX, 1361)]
+STRIP_X = 622                       # the strip (sunk deeper than the ring) starts 0.4 mm past it
+BAND_TOP = [(CX, 1379), (760, 1379), (700, 1378.6), (640, 1378.1), (600, 1378.3),
             (580, 1381.6), (560, 1385.9), (540, 1391.7), (520, 1397.9), (500, 1404.8), (480, 1412),
             (460, 1419.5), (440, 1426.8), (420, 1433.6), (400, 1439.4), (380, 1443.6),
             (360, 1444.4), (348, 1445.5)]
@@ -574,7 +583,7 @@ def spec():
     side_face = Px([(313.6, 1150)] + FOLD + IN_LEFT + BAND_END[1:] + [(313.3, 1463)] +
                    seg(SIL, (313.3, 1455), (313.4, 1155)))
     # recessed panel between the crease and the band, over the intake's right end
-    panel = sym(CREASE + seg(IN_TOP, (520, 1320.4), (627, 1346)) + [IN_END] + BAND_TOP[3::-1])
+    panel = sym(CREASE + seg(IN_TOP, (520, 1320.4), (CX, 1361)))
     band = sym(BAND_TOP + BAND_END[1:] + SEAM[4:])
 
     # --- unpainted lower bumper ------------------------------------------------------------------
@@ -597,8 +606,10 @@ def spec():
     shut_cells = clipped([c for cx, c in cells if abs(cx - CX) > OPEN_X], c_in, MIN_W)
 
     # --- air intakes ------------------------------------------------------------------------------
-    intake = Px(IN_TOP[::-1] + IN_LEFT[1:] + BAND_TOP[-2:3:-1])
-    intake_r = Px(flip(intake))
+    intakes = sym(IN_TOP[::-1] + IN_LEFT[1:] + BAND_TOP[-2::-1])
+    strip_top = [p for p in IN_TOP if p[0] > STRIP_X]
+    in_strip = sym(strip_top[::-1] + [(STRIP_X, interp(IN_TOP, STRIP_X)), (STRIP_X, 1378.2)] +
+                   [p for p in BAND_TOP if p[0] > STRIP_X][::-1])
     inner = IN_INNER
     cavity = clip_half(inner, CAVITY_CUT[0], CAVITY_CUT[1], (380, 1380))
     fins = [stroke(f, 0.42 / S) for f in FINS]
@@ -606,9 +617,10 @@ def spec():
     # --- lamps, bar, badge -----------------------------------------------------------------------
     hl_l, hl_r = pair(HEADLIGHT)
     drl = stroke(DRL, 0.5 / S)
+    bar_line = stroke(BAR_LINE, 0.35 / S)
     eyes = both(circ(*EYE))
     bar = sym([(CX, 1135.8)] + BAR[5::-1] + BAR[:5:-1] + [(CX, 1165.1)])
-    bar_low = sym([(CX, 1145.5)] + BAR_LOW[1::-1] + BAR_LOW[:1:-1] + [(CX, 1165.1)])
+    bar_low = sym([(CX, 1150)] + BAR_LOW[1::-1] + BAR_LOW[:1:-1] + [(CX, 1165.1)])
     badge = mm(circ(*BADGE, n=96))
 
     # panel lines: a black floor plus a void above it, so the body is cut clean through
@@ -653,8 +665,8 @@ def spec():
         layer("Light bar lower step", "void", 2.6, 4.0, bar_low),
         *sunk("Headlight L", 2.8, hl_l),
         *sunk("Headlight R", 2.8, hl_r),
-        *sunk("Intake L", 2.8, intake),
-        *sunk("Intake R", 2.8, intake_r),
+        *sunk("Intakes", 2.8, intakes),
+        layer("Intake strip", "void", 2.6, 4.0, in_strip),
         *[layer("Intake panel", "void", 2.4, 4.0, q) for q in both(inner)],
         *[layer("Intake opening", "void", 2.0, 4.0, q) for q in both(cavity)],
         *[layer("Intake fin", "black", 0, 2.4, q) for f in fins for q in both(f)],
@@ -663,9 +675,11 @@ def spec():
         *[layer("Grille closed cell", "void", 2.0, 4.0, mm(p)) for p in shut_cells],
         *[layer("Grille opening", "void", 0, 4.0, mm(p)) for p in open_cells],
         *[layer(f"Panel line {n} (gap)", "void", z, 4.0, g) for n, z, g in gaps],
+        *[layer("Light guide", "white", 2.0, 2.8, q) for q in both(drl)],
+        *[layer("Light bar line", "white", 2.0, 2.8, q) for q in both(bar_line)],
+        # badge after the white line, which runs on into it
         *sunk("Badge", 3.2 - BADGE_RECESS, badge),
         *sunk("Badge", 3.2 - BADGE_RECESS, badge_top),
-        *[layer("Light guide", "white", 2.0, 2.8, q) for q in both(drl)],
         *[layer("LED matrix", "white", 2.0, 2.8, q) for q in both(MATRIX)],
         *[layer("Projector", "void", 0, 4.0, e) for e in eyes],
     ]
