@@ -52,11 +52,12 @@ made by a void over the body color. On a black car the painted body stays its ow
 patterns to a grille (`clipped`, `offset`, `hull`), see-through hexagon cells with notched
 half-cells, `slat_gaps()` for vents whose real slats are too fine, and a dark-grey unpainted
 lower bumper told apart from the paint by its colour cast (paint has a slight blue tint).
-`cars/vw_id4/car.py` is the fourth (grey car, 1856x2304 photo, plus a second sunlit photo
-`reference/vw_id4_front2.jpg` used for small details, scaled to the first by the badge): a diamond mesh grille
-(`mesh_cells`, see-through in the middle, closed pockets at the ends), `untangle()` for inward
-offsets that loop at a narrow tip, and a groove whose two ends both leave through the straight
-top edge (clip it to the edge instead of using `groove()`, whose caps would join the ends).
+`cars/vw_id4/car.py` is the fourth (grey car, 1856x2304 photo, plus two more photos of the car,
+`reference/vw_id4_front2.jpg` and `vw_id4_front3.webp`, for what the studio photo hides): a diamond mesh grille
+(`mesh_cells`: the lattice measured cell by cell, see-through in the middle, closed pockets at the
+ends), `untangle()` for inward offsets that loop at a narrow tip, and a groove whose two ends both
+leave through the straight top edge (clip it to the edge instead of using `groove()`, whose caps
+would join the ends).
 
 ## House style
 
@@ -212,6 +213,14 @@ rules come from that review; follow them from the first version.
   (`finish` in the Mazda car.py), which keeps the traced points and real corners. Check
   that the silhouette moved less than 0.1 mm and the bounding box did not change.
 - Keyring tab exactly as on the references (see House style); do not move it into the body.
+- Soft studio light hides seams (owner's review of the ID.4): its first hood line followed the bright
+  lip edge down to the light bar, where the car's runs straight across well above it, and a sharp
+  bumper crease was missed. When the owner sends more photos of the same car, compare every line
+  and detail against each of them, not only the gaps. Take shapes and the order of features from the
+  extra photos (their perspective differs: proportions do not carry over by the badge scale) and
+  positions from the main photo, mapped through features both show; then look for the faint line in
+  the main photo on both sides. Measure a mesh's cells (pitch, rows, cell width and height) from
+  column and row brightness profiles and check them in a zoomed overlay.
 
 ## Tracing a photo
 

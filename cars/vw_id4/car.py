@@ -10,15 +10,25 @@ bumper; wheels, mirrors and the windscreen are left off as on the other cars.
 
 Painted parts are grey; the unpainted lower bumper (under the seam below the bright bumper
 band, told apart from the paint by its colour cast: the paint has a blue tint) is dark grey
-with a silver trim strip. Panel lines (the hood shut line, which comes down from the
-windscreen and runs on along the crease above the light bar, and the seam round the unpainted
-lower bumper) are 0.40 mm grooves; hard edges (the bumper fold beside the headlight, the
-crease under the light bar, the top of the band) are 0.2 mm steps. The VW logo is a blank
-badge. A second photo of the car (reference/vw_id4_front2.jpg, sunlit, plate fitted) was used
-for the small details: the light bar's white line, which runs on from the headlight's light
-guide round the lamp tip to the badge, and the thin black strip that joins the two intakes
-above the band (hidden by the plate there, measured in the first photo). The lower grille mesh is see-through in the middle and closed towards the ends, as on
-the car; its webs are 0.45 mm. Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm.
+with a silver trim strip. Panel lines are 0.40 mm grooves: the hood shut line (down from the
+windscreen and straight across well above the light bar), the sharp bumper crease that leaves
+each headlight's lower edge and runs across under the badge, and the seam round the unpainted
+lower bumper. Hard edges are 0.2 mm steps: the brow edge where the nose folds down over the
+headlights into the lip above the light bar (nose proud, fenders and brows lower), the bumper
+fold beside the headlight, the step under the crease and the top of the band. The VW logo is
+a blank badge.
+
+Two more photos were used for what the studio photo hides: reference/vw_id4_front2.jpg (sunlit,
+plate fitted) and reference/vw_id4_front3.webp (side light). Their perspective differs (the
+camera is higher and nearer), so only shapes and the order of features come from them; every
+position is measured in the first photo, or mapped onto it from features both show. They give
+the hood line's real course (the studio photo shows it only faintly; the first trace had
+followed the lip edge down to the bar), the bumper crease, the light guide along the lamp's top
+edge, the light bar's white line and the thin black strip joining the intakes above the band.
+The lower grille mesh is the measured lattice (73.5 px across, rows every 16 px): flat cells
+with long pointed tips and fat nodes, 0.4 mm webs, see-through in the middle and closed
+towards the ends and in the part rows cut by the seam. Printed with a 0.2 mm nozzle: nothing
+thinner than 0.3 mm.
 """
 import math
 import sys
@@ -418,11 +428,12 @@ def untangle(poly):
     return pts
 
 
-def diamond(cx, cy, hw, hh, flat):
-    """Diamond cell of the lower grille mesh, its side tips cut off flat at |x - cx| = flat."""
-    k = hh * (1 - flat / hw)
-    return [(cx - flat, cy - k), (cx, cy - hh), (cx + flat, cy - k), (cx + flat, cy + k), (cx, cy + hh),
-            (cx - flat, cy + k)]
+def diamond(cx, cy, hw, hh, cut):
+    """Flat cell of the lower grille mesh: a diamond with its top and bottom cut off at
+    |y - cy| = cut, which leaves the long pointed tips and the fat nodes of the real mesh."""
+    f = hw * (1 - cut / hh)
+    return [(cx - hw, cy), (cx - f, cy - cut), (cx + f, cy - cut), (cx + hw, cy), (cx + f, cy + cut),
+            (cx - f, cy + cut)]
 
 
 # --- traced shapes (left side, photo px) -------------------------------------
@@ -441,14 +452,27 @@ SIL = [(CX, BOT), (880, 1563.4), (820, 1563.1), (760, 1562.9), (700, 1562.8), (6
        (326.6, 1075), (329.4, 1070), (332.5, 1065), (335.4, 1060), (339.2, 1055), (342.4, 1050),
        (345.4, 1045), (348.8, 1040), (352.1, 1035), (355.8, 1030), (359.3, TOP), (CX, TOP)]
 
-# hood shut line (darkest pixels; both sides agree). It comes down from the windscreen, sweeps
-# across above the headlight and runs on along the crease above the light bar.
+# hood shut line (darkest pixels; both sides agree). It comes down from the windscreen and
+# sweeps across well above the light bar: the second and third photos show it plainly, the
+# studio photo only faintly (both sides agree on the faint line, centre 1076.5)
 HOOD = [(424.5, 1014), (430, 1023.5), (436, 1027.3), (442, 1030.9), (448, 1033.7), (454, 1036.2),
         (460, 1038.3), (466, 1040.7), (472, 1042.3), (478, 1044), (484, 1046), (498, 1049),
-        (510, 1051.5), (522, 1054), (532, 1057.5), (541, 1062), (550, 1067), (560, 1073.5),
-        (570, 1082), (580, 1091), (590, 1095.8), (600, 1098), (610, 1099.7), (620, 1101.2),
-        (640, 1103.2), (660, 1105), (680, 1106.4), (700, 1107.6), (720, 1108.8), (740, 1109.6),
-        (760, 1110.1), (800, 1110.7), (840, 1110.9), (880, 1111.5), (CX, 1112)]
+        (510, 1052), (522, 1054), (540, 1057.5), (570, 1061.5), (600, 1065.5), (630, 1069),
+        (660, 1071.3), (690, 1073), (720, 1074.3), (760, 1075.3), (800, 1076), (860, 1076.3),
+        (CX, 1076.5)]
+# edge where the nose folds down over the headlight and into the lip above the light bar
+# (a hard edge: the brow below it is a step lower). It leaves the hood line at x 522.
+BROW = [(522, 1054), (532, 1057.5), (541, 1062), (550, 1067), (560, 1073.5), (570, 1082),
+        (580, 1091), (590, 1095.8), (600, 1098), (610, 1099.7), (620, 1101.2), (640, 1103.2),
+        (660, 1105), (680, 1106.4), (700, 1107.6), (720, 1108.8), (740, 1109.6), (760, 1110.1),
+        (800, 1110.7), (840, 1110.9), (880, 1111.5), (CX, 1112)]
+# bumper crease under the light bar: a sharp line out of the headlight's lower edge, down
+# and across the car (third photo, mapped onto this one; the faint line here agrees)
+SMILE = [(478, 1172), (484, 1179), (489, 1185.9), (497, 1194), (504.3, 1198.9), (512.4, 1203.8),
+         (521.3, 1208.7), (531.1, 1213.5), (539.2, 1218.4), (549, 1223.3), (558.9, 1228.2),
+         (568.7, 1233.1), (579.5, 1238), (591.1, 1242.8), (604.5, 1247.7), (618.8, 1252.6),
+         (640, 1257.8), (660, 1260.2), (680, 1262.4), (720, 1264.4), (760, 1265.5), (800, 1266.4),
+         (840, 1267), (880, 1267.3), (CX, 1267.3)]
 
 # headlight: outer edge of the lamp; its inner tip runs into the light bar
 HL_TOP = [(339, 1077), (342, 1067), (347.5, 1060.5), (355, 1057.5), (365, 1059.3), (380, 1063.4),
@@ -464,6 +488,12 @@ HEADLIGHT = HL_TOP + HL_BOT + HL_SIDE
 DRL = [(358, 1078), (357, 1100), (359, 1120), (362, 1137), (368, 1149), (385, 1156.5),
        (410, 1161), (440, 1165), (470, 1166.5), (500, 1166), (530, 1164), (560, 1159),
        (590, 1152), (612, 1146)]                                # white light guide (centre line)
+# the guide also runs along the lamp's top edge to the inner tip (plain in the third photo;
+# unlit in the studio photo, a light band 0.55 mm under the edge): 0.3 mm of housing each side
+TOP_GUIDE = [(357.5, 1084), (359, 1076.5), (363.5, 1071.5), (370, 1070.8), (380, 1074.4),
+             (395, 1078.8), (410, 1082.9), (425, 1086.9), (440, 1090.4), (455, 1094.1),
+             (470, 1097.9), (485, 1101.9), (500, 1106), (520, 1111), (540, 1116), (560, 1121),
+             (580, 1126), (600, 1131), (614, 1134.6)]
 # the light bar's white line: it carries on from the light guide round the lamp tip to the
 # badge (both photos; set 0.35 mm below the bar's top so its black lip stays 0.3 mm wide)
 BAR_LINE = [(600, 1149.5), (612, 1146.5), (630, 1146.5), (700, 1146.5), (800, 1146.5), (885, 1146.5)]
@@ -472,11 +502,10 @@ EYE = (440.5, 1128, 24)                                          # projector len
 
 # light bar from the headlight tip to the badge, with its upper lip
 BAR = [(632, 1134), (650, 1134.5), (700, 1135.6), (760, 1136), (830, 1135.8), (900, 1135.8),
-       (900, 1165.1), (830, 1165.2), (760, 1164.7), (700, 1163.3), (660, 1161.6), (632, 1161)]
+       (900, 1165.1), (830, 1165.2), (760, 1164.7), (700, 1163.3), (660, 1161.6), (640, 1161.3), (632, 1161)]
 BAR_LOW = [(640, 1150), (900, 1150), (900, 1165.1), (830, 1165.2), (760, 1164.7),
            (700, 1163.3), (660, 1161.6), (640, 1161.3)]
 BADGE = (CX, 1160, 51)              # VW emblem: blank badge in its outline
-BADGE_JOIN = 27                     # half width over which the badge meets the hood line
 
 # bumper fold from the headlight's outer corner down to the air intake (a hard edge: step)
 FOLD = [(337.5, 1167), (338.6, 1180), (339.9, 1195), (342.1, 1210), (345.5, 1225), (350.1, 1240),
@@ -493,7 +522,7 @@ IN_TOP = [(366, 1300), (373, 1296), (380, 1294.3), (400, 1293.5), (420, 1296.5),
           (560, 1335), (580, 1339), (600, 1343.5), (620, 1348.5), (640, 1352.5), (680, 1355.3),
           (720, 1357.5), (800, 1360), (860, 1360.8), (CX, 1361)]
 STRIP_X = 622                       # the strip (sunk deeper than the ring) starts 0.4 mm past it
-BAND_TOP = [(CX, 1379), (760, 1379), (700, 1378.6), (640, 1378.1), (600, 1378.3),
+BAND_TOP = [(CX, 1379), (760, 1379), (700, 1378.6), (640, 1378.1), (622, 1378.2), (600, 1378.3),
             (580, 1381.6), (560, 1385.9), (540, 1391.7), (520, 1397.9), (500, 1404.8), (480, 1412),
             (460, 1419.5), (440, 1426.8), (420, 1433.6), (400, 1439.4), (380, 1443.6),
             (360, 1444.4), (348, 1445.5)]
@@ -535,15 +564,17 @@ STRIP_TIP = [(552, 1533.2), (565, 1529.6), (578, 1525.2), (590, 1521.6)]
 # top of the lower face of the bumper (a step down, below the strip and the grille surround)
 LFACE_TOP = [(330.5, 1533), (345, 1530), (360, 1527), (380, 1523),
              (400, 1524), (420, 1526), (460, 1529), (500, 1531), (540, 1532.7), (552, 1533.2)]
-G_RIM = 11                          # rim inside the grille edge (groove half + 0.3 mm)
-MESH_DX, MESH_DY = 73.5, 17         # mesh lattice: cell pitch across, half pitch down
-MESH_Y0 = 1420                      # first row of cell centres (on the centre line)
-WEB = 0.45 / S                      # mesh webs 0.45 mm
+G_RIM = 4                           # the mesh starts right under the seam groove (its half)
+MESH_DX, MESH_DY = 73.5, 16         # mesh lattice: cell pitch across, half pitch down (measured)
+MESH_Y0 = 1422                      # first row of cell centres (on the centre line)
+MESH_CUT = 9                        # cells are 18 px tall (the real ones 17 to 19)
+WEB = 0.40 / S                      # mesh webs 0.4 mm (the real ones are about 0.2)
 OPEN_X = 290                        # cells within this many px of the centre are see-through
 
 # panel lines: (px line, floor, runs across the centre)
 LINES = {
     "hood shut line": (HOOD, 2.5, True),
+    "bumper crease": (SMILE, 2.5, True),
     "lower bumper seam": (SEAM, 2.5, True),
 }
 
@@ -559,7 +590,7 @@ def mesh_cells():
         x0 = CX if j % 2 == 0 else CX - MESH_DX / 2
         for k in range(-10, 11):
             cx = x0 + k * MESH_DX
-            cells.append((cx, diamond(cx, cy, hw, hh, hw - 7)))
+            cells.append((cx, diamond(cx, cy, hw, hh, MESH_CUT)))
     return cells
 
 
@@ -579,6 +610,11 @@ def spec():
     painted = sym(SEAM[:0:-1] + seg(SIL, (313.3, 1455), (CX, TOP)))
     x_top = 430 + (TOP - 1023.5) * (436 - 430) / (1027.3 - 1023.5)
     hood = sym([(CX, TOP), (x_top, TOP)] + HOOD[2:])
+    # fender and brow round the headlight, below the hood line and the brow edge (the nose
+    # between the two stays proud); it runs on down the lamp's outer side into the bumper side
+    brow = pair([(x_top, TOP)] + HOOD[2:13] + BROW[1:] + [(CX, 1145), (638, 1145)] +
+                [(x, y + 4) for x, y in HL_TOP[::-1]] + [(x + 4, y) for x, y in HL_SIDE[::-1]] +
+                [(FOLD[0][0], FOLD[0][1] + 2), (313.6, 1152), (300, 1152), (300, 1000), (x_top, 1000)])
     # the side of the bumper outside the fold, down to the band
     side_face = Px([(313.6, 1150)] + FOLD + IN_LEFT + BAND_END[1:] + [(313.3, 1463)] +
                    seg(SIL, (313.3, 1455), (313.4, 1155)))
@@ -598,12 +634,17 @@ def spec():
     g_left = seg(SEAM, (CX, 1408), (380, 1461.5)) + G_END[1:] + G_BOT[1:]
     grille = sym(g_left)
     g_poly = g_left + flip(g_left)[1:-1]
-    g_in = untangle(offset(g_poly, G_RIM))
     # cells keep a web at least 0.3 mm wide next to the rim; a thinner one would not print
     c_in = untangle(offset(g_poly, G_RIM + MIN_W))
     cells = mesh_cells()
-    open_cells = clipped([c for cx, c in cells if abs(cx - CX) <= OPEN_X], c_in, 0.55 / S)
-    shut_cells = clipped([c for cx, c in cells if abs(cx - CX) > OPEN_X], c_in, MIN_W)
+    # middle cells are see-through where at least 0.55 mm tall; the rest (the outer cells, and
+    # the top and bottom rows cut by the seam and the strip) are closed pockets
+    open_cells, shut_cells = [], []
+    for cx, c in cells:
+        for q in clipped([c], c_in, MIN_W):
+            ys = [y for _, y in q]
+            tall = max(ys) - min(ys) >= 0.55 / S
+            (open_cells if abs(cx - CX) <= OPEN_X and tall else shut_cells).append(q)
 
     # --- air intakes ------------------------------------------------------------------------------
     intakes = sym(IN_TOP[::-1] + IN_LEFT[1:] + BAND_TOP[-2::-1])
@@ -617,6 +658,7 @@ def spec():
     # --- lamps, bar, badge -----------------------------------------------------------------------
     hl_l, hl_r = pair(HEADLIGHT)
     drl = stroke(DRL, 0.5 / S)
+    top_guide = stroke(TOP_GUIDE, 0.45 / S)
     bar_line = stroke(BAR_LINE, 0.35 / S)
     eyes = both(circ(*EYE))
     bar = sym([(CX, 1135.8)] + BAR[5::-1] + BAR[:5:-1] + [(CX, 1165.1)])
@@ -624,16 +666,11 @@ def spec():
     badge = mm(circ(*BADGE, n=96))
 
     # panel lines: a black floor plus a void above it, so the body is cut clean through
-    grooves, gaps, caps, badge_top = [], [], [], []
+    grooves, gaps, caps = [], [], []
     for name, (line, floor, across) in LINES.items():
         ln = smooth_line(line + flip(line)[1:])
         if line is HOOD:            # both ends leave through the straight top edge
             g, c = clip_half(stroke(ln), (0, TOP), (1, TOP), (CX, TOP + 50)), []
-            # the badge's top touches the line: fill the groove over it, or a hairline of
-            # groove floor is left between the two
-            w = BADGE_JOIN
-            badge_top = mm(clip_half(clip_half(stroke(ln), (CX - w, 0), (CX - w, 1), (CX, 0)),
-                                     (CX + w, 0), (CX + w, 1), (CX, 0)))
         else:
             g, c = groove(ln, outline_px)
         grooves.append((name, floor, mm(g)))
@@ -648,9 +685,10 @@ def spec():
         layer("Backing", "black", 0, BASE_TOP, outline),
         layer("Keyring tab", "black", 0, SURFACE, tab, holes=[tab_hole]),
         *[layer("Keyring tab fillet", "black", 0, BASE_TOP, f) for f in tab_fillets],
-        # painted body: upper face 3.2, hood, bumper sides and the recessed panel 3.0, band 3.4
+        # painted body: face 3.2; hood, fenders and brows, bumper sides, recessed panel 3.0; band 3.4
         layer("Body", "body_grey", BASE_TOP, 3.2, painted),
         layer("Hood", "void", 3.0, 4.0, hood),
+        *[layer("Brow", "void", 3.0, 4.0, q) for q in brow],
         *[layer(f"Bumper side {sd}", "void", 3.0, 4.0, p) for sd, p in zip("LR", (side_face, Px(flip(side_face))))],
         layer("Recessed panel", "void", 3.0, 4.0, panel),
         layer("Bumper band", "body_grey", BASE_TOP, 3.4, band),
@@ -670,16 +708,14 @@ def spec():
         *[layer("Intake panel", "void", 2.4, 4.0, q) for q in both(inner)],
         *[layer("Intake opening", "void", 2.0, 4.0, q) for q in both(cavity)],
         *[layer("Intake fin", "black", 0, 2.4, q) for f in fins for q in both(f)],
-        *sunk("Grille", 2.8, grille),
-        layer("Grille mesh", "void", 2.6, 4.0, mm(g_in)),
+        *sunk("Grille", 2.6, grille),          # the mesh face; no rim (the real cells start at the seam)
         *[layer("Grille closed cell", "void", 2.0, 4.0, mm(p)) for p in shut_cells],
         *[layer("Grille opening", "void", 0, 4.0, mm(p)) for p in open_cells],
         *[layer(f"Panel line {n} (gap)", "void", z, 4.0, g) for n, z, g in gaps],
-        *[layer("Light guide", "white", 2.0, 2.8, q) for q in both(drl)],
+        *[layer("Light guide", "white", 2.0, 2.8, q) for q in both(drl) + both(top_guide)],
         *[layer("Light bar line", "white", 2.0, 2.8, q) for q in both(bar_line)],
         # badge after the white line, which runs on into it
         *sunk("Badge", 3.2 - BADGE_RECESS, badge),
-        *sunk("Badge", 3.2 - BADGE_RECESS, badge_top),
         *[layer("LED matrix", "white", 2.0, 2.8, q) for q in both(MATRIX)],
         *[layer("Projector", "void", 0, 4.0, e) for e in eyes],
     ]
