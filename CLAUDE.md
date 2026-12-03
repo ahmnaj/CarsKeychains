@@ -52,6 +52,10 @@ made by a void over the body color. On a black car the painted body stays its ow
 patterns to a grille (`clipped`, `offset`, `hull`), see-through hexagon cells with notched
 half-cells, `slat_gaps()` for vents whose real slats are too fine, and a dark-grey unpainted
 lower bumper told apart from the paint by its colour cast (paint has a slight blue tint).
+`cars/vw_id4/car.py` is the fourth (grey car, 1856x2304 photo): a diamond mesh grille
+(`mesh_cells`, see-through in the middle, closed pockets at the ends), `untangle()` for inward
+offsets that loop at a narrow tip, and a groove whose two ends both leave through the straight
+top edge (clip it to the edge instead of using `groove()`, whose caps would join the ends).
 
 ## House style
 
