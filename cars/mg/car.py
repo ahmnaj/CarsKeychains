@@ -19,10 +19,12 @@ bumper corners are the most proud parts.
 
 Black parts: the headlights (white light guide, orange indicator, see-through projector),
 the grille (four curved rails, posts and the stacked swept blades that meet in V's at the
-centre, all one lattice with see-through gaps; V ornaments on its lower top band), the C
-shaped side intakes and the lower intake (diamond mesh, see-through), and the splitter lip.
-The splitter's carbon-look top band is dark grey. The MG logo is a blank badge. Printed with
-a 0.2 mm nozzle: nothing thinner than 0.3 mm, free-standing grille bars 0.6 mm.
+centre, all one lattice; the gaps between them filled low, at 1.8; V ornaments on its lower
+top band), the C shaped side intakes (diamond mesh, its cells filled low like the grille; up
+the narrow slot beside the lip one column of diamonds on the slot's centre line) and the
+lower intake (diamond mesh, see-through: the owner wanted only this one open), and the
+splitter lip. The splitter's carbon-look top band is dark grey. The MG logo is a blank badge.
+Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm, free-standing grille bars 0.6 mm.
 """
 import math
 import sys
@@ -500,6 +502,7 @@ RAIL_BOW = 5.2                      # rails rise this much 214 px out from the c
 POSTS = [150, 212.5, 289, 368, CX]  # the first one lies outside the grille: the outer bay
 BLADE_T = (8.0, 12.0)               # blade thickness (px, vertical) at its outer and inner end
 ORN = [289, 368, CX]                # V ornaments on the top band, over the posts
+FILL = 1.8                          # low fill in the grille gaps and side intake cells
 RIM = MIN_W + 0.6                   # black rim between the lip and the see-through openings
 
 # diamond mesh of the intakes: the real one is 19 x 12.9 px; printed 1.3x coarser, same shape
@@ -624,6 +627,25 @@ def mesh_cells(x_lo, x_hi, rows):
     return cells
 
 
+def side_cells():
+    """Mesh of a side intake: the lattice in its lower corner; up the narrow slot beside the
+    grille lip (too narrow for staggered rows: they would leave every other row as thin
+    halves) one column of the same diamonds on the slot's centre line, in the lattice's rhythm."""
+    t = math.atan2(MESH_DY, MESH_DX / 2)
+    hw = MESH_DX / 2 - WEB / 2 / math.sin(t)
+    hh = MESH_DY - WEB / 2 / math.cos(t)
+    base = MESH_Y0 - 7 * MESH_DY                    # lowest slot row: a whole lattice cell
+    cells = [c for c in mesh_cells(110, 310, range(-17, 1)) if min(y for _, y in c) + hh >= base - 1]
+    left = sorted([(y, x) for x, y in CI_OUT[:12]])
+    right = sorted([(y, x) for x, y in BLADE_OUT[:9]])
+    cy = base - 2 * MESH_DY
+    while cy > 600:
+        cx = (interp(left, cy) + interp(right, cy)) / 2
+        cells.append(diamond(cx, cy, hw, hh, hh))
+        cy -= 2 * MESH_DY
+    return cells
+
+
 def sort_cells(cells, region):
     """Clip cells to the region: whole cells tall enough are see-through, cut ones closed."""
     open_, shut = [], []
@@ -686,7 +708,9 @@ def spec():
 
     # intake meshes: see-through cells, cut ones closed
     ci_in = untangle(offset(sm(ci[0]), RIM))
-    ci_open, ci_shut = sort_cells(mesh_cells(110, 310, range(-17, 1)), ci_in)
+    # side intakes: every cell a closed pocket, also where the frame cuts it, so the mesh
+    # runs on unbroken round the whole C
+    ci_cells = opened(clipped(side_cells(), ci_in, MIN_W), 0.36 / S, MIN_W)
     li_in = untangle(offset(sm(li), RIM))
     li_open, li_shut = sort_cells(mesh_cells(240, CX, range(-2, 4)), li_in)
     li_open = [q for q in li_open if max(x for x, _ in q) <= CX + 0.01]       # left half, mirrored
@@ -736,14 +760,18 @@ def spec():
         *sunk("Splitter lip", 2.6, lip),
         *sunk("Headlight L", 2.6, hl_l),
         *sunk("Headlight R", 2.6, hl_r),
-        *[q for i, p in enumerate(ci) for q in sunk(f"Side intake {'LR'[i]}", 2.2, p)],
+        # side intakes: mesh at 2.4 with its cells as pockets down to the low fill at 1.8
+        *[q for i, p in enumerate(ci) for q in sunk(f"Side intake {'LR'[i]}", 2.4, p)],
+        *[layer("Side intake cell", "void", FILL, 4.0, q) for p in ci_cells for q in lr(p)],
+        # lower intake: the one see-through mesh
         *sunk("Lower intake", 2.2, li),
-        *[layer("Intake closed cell", "void", 1.8, 4.0, q) for p in ci_shut + li_shut for q in lr(p)],
-        *[layer("Intake opening", "void", 0, 4.0, q) for p in ci_open + li_open for q in lr(p)],
-        # grille: rails, posts and blades at 2.8, the top band under the lip 0.4 lower
+        *[layer("Intake closed cell", "void", FILL, 4.0, q) for p in li_shut for q in lr(p)],
+        *[layer("Intake opening", "void", 0, 4.0, q) for p in li_open for q in lr(p)],
+        # grille: rails, posts and blades at 2.8, the top band under the lip 0.4 lower, the
+        # gaps between them filled to 1.8
         *sunk("Grille", 2.8, grille),
         layer("Grille top band", "void", 2.4, 4.0, mm(g_band)),
-        *[layer("Grille opening", "void", 0, 4.0, q) for p in g_open for q in lr(p)],
+        *[layer("Grille gap", "void", FILL, 4.0, q) for p in g_open for q in lr(p)],
         *[layer("Grille ornament", "black", 0, 2.8, q) for p in orns for q in lr(p)],
         *[layer(f"Panel line {n} (gap)", "void", z, 4.0, g) for n, z, g in gaps],
         *[layer("Light guide", "white", 2.0, 2.6, q) for q in lr(drl)],

@@ -66,6 +66,13 @@ curves `finish` makes) so nothing pokes into the body. Two lessons from it: a pa
 body (the splitter band) needs the void above it (`sunk`), or a 0.2 mm skin of body colour covers
 it; and the body layer must not share the bottom silhouette with a later black part (each polygon
 is simplified on its own and the two copies leave crumbs): stop it inside the part below.
+Owner's review of the MG: fill the grille gaps and side intake cells with a low floor (1.8)
+and keep only the lower middle intake see-through; a mesh in a slot too narrow for staggered
+rows gets one column of whole diamonds on the slot's centre line (`side_cells`), not alternate
+rows of thin halves. The left hood-fender groove had come out filled: OpenCascade skipped one
+tool of a cut without an error, which the volume check cannot see. `geometry._recut` now checks
+after every cut that nothing is left inside each tool and cuts again by that tool alone. Compare
+the built model's left and right halves (volumes per colour) before every hand-over.
 
 ## House style
 
