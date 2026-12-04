@@ -26,7 +26,7 @@ the hood line's real course (the studio photo shows it only faintly; the first t
 followed the lip edge down to the bar), the bumper crease, the light guide along the lamp's top
 edge, the light bar's white line and the thin black strip joining the intakes above the band.
 The lower grille mesh is the measured lattice (73.5 px across, rows every 16 px): flat cells
-with long pointed tips and fat nodes, 0.4 mm webs, see-through in the middle and closed
+with long pointed tips and fat nodes, 0.55 mm webs, see-through in the middle and closed
 towards the ends and in the part rows cut by the seam. Printed with a 0.2 mm nozzle: nothing
 thinner than 0.3 mm.
 """
@@ -568,7 +568,7 @@ G_RIM = 4                           # the mesh starts right under the seam groov
 MESH_DX, MESH_DY = 73.5, 16         # mesh lattice: cell pitch across, half pitch down (measured)
 MESH_Y0 = 1422                      # first row of cell centres (on the centre line)
 MESH_CUT = 9                        # cells are 18 px tall (the real ones 17 to 19)
-WEB = 0.40 / S                      # mesh webs 0.4 mm (the real ones are about 0.2)
+WEB = 0.55 / S                      # mesh webs 0.55 mm (owner asked for a sturdier mesh than 0.4)
 OPEN_X = 290                        # cells within this many px of the centre are see-through
 
 # panel lines: (px line, floor, runs across the centre)
