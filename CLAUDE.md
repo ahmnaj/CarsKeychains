@@ -75,6 +75,14 @@ after every cut that nothing is left inside each tool and cuts again by that too
 the built model's left and right halves (volumes per colour) before every hand-over.
 Owner's choice on the MG3 (ask before repeating it elsewhere): no blank badge recess; the nose is
 left flat and the owner sticks the logo on top of the body.
+`cars/audi_a4_b8/car.py` is the sixth (silver Audi A4 B8, 928x1152 photo, 0.092 mm per px): a
+honeycomb grille measured cell by cell (`lattice`; columns 19 px apart, cells 11 px tall) with a
+blank badge in the outline of the four rings (`rings_outline`, cells cut straight 0.3 mm short of
+it), and `sort_cells`, which clips cells 0.3 mm inside the frame so no hairline strip of mesh is
+left against it. Lesson: a groove floor that ends exactly on the silhouette left the body joined
+by a zero-thickness skin across the groove (the hood pieces came out as one solid although every
+section looked split); the end caps now reach 0.6 px inside the edge (`CAP_IN`). Count the
+body-colour solids against the pieces the grooves should make before every hand-over.
 
 ## House style
 
