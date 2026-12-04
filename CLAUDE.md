@@ -31,7 +31,9 @@ pip install -r requirements.txt   # CadQuery; takes ~10 min on a fresh cloud mac
 ## Spec format
 
 `{"name", "colors": {name: [r,g,b] 0-1}, "layers": [{"name", "color", "z": [z0, z1], "outline": [[x,y],...], "holes": [[[x,y],...]]}]}`
-Units mm, front view: +X right, +Y up, Z up from the print bed. Layers are applied in
+Units mm, front view: +X right, +Y up, Z up from the print bed. A layer may add `"tol"`: how
+far (mm) the builder may move a curve when it drops points (default 0.01; 0.002 keeps small
+curved inlays such as light guides smooth instead of faceted). Layers are applied in
 order like paint: each layer carves its volume out of every earlier layer of another
 color. So: put the black backing first, then body paint, then inlays and trim.
 A layer with color `"void"` is empty space: it carves every earlier layer of any color
@@ -95,6 +97,9 @@ seam corner to the grille frame and follows the washer cover's top seam where it
 Trace the LED light guides as outlines from the bright pixels, row by row (`DRL_MAIN`,
 `DRL_BRACKET`), not as strokes along a centre line: strokes rounded the corners the owner asked
 for (the bracket's straight slanted side and sharp lower corner, the square top end of the band).
+A raw pixel trace is jagged; the owner sent it back. Fair it with `fair()`: smoothing splines
+between the named corners, which stay sharp or get a set rounding. Build it with `"tol": 0.002`,
+and look at the built STL's top faces up close, not only at the polygon.
 A groove that runs off the side where the keyring tab is cuts a notch into the tab with its end
 cap; fill the tab back in after the gaps (`tab_patch`).
 

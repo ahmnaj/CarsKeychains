@@ -258,6 +258,53 @@ def interp(pts, x):
     return pts[-1][1]
 
 
+def fair(poly, corners, rounds=None, sigma=0.6, step=0.5):
+    """A closed px outline traced from pixels, made smooth: between its corners each run of points
+    is replaced by a smoothing spline (it may pass up to about sigma px from a point, so pixel
+    noise and facets go), sampled every step px. The corners stay exactly in place: sharp, or
+    rounded where `rounds` gives them a size (px along each side, a quadratic curve between)."""
+    from scipy.interpolate import splev, splprep
+    rounds = rounds or {}
+    n = len(poly)
+    idx = [i for i, p in enumerate(poly) if p in corners]
+    out, keep = [], []
+    for a, b in zip(idx, idx[1:] + [idx[0] + n]):
+        seg = [poly[i % n] for i in range(a, b + 1)]
+        keep.append((len(out), seg[0]))
+        if len(seg) < 3:
+            out += seg[:-1]
+            continue
+        xs, ys = zip(*seg)
+        if len(seg) < 5:                             # a short end: a curve through its points
+            tck, _ = splprep([xs, ys], s=0, k=len(seg) - 1)
+        else:
+            w = [1.0] * len(seg)
+            w[0] = w[-1] = 100.0                     # pin the ends on the corners
+            tck, _ = splprep([xs, ys], w=w, s=len(seg) * sigma ** 2, k=3)
+        length = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(seg, seg[1:]))
+        m = max(4, int(math.ceil(length / step)))
+        fx, fy = splev([j / m for j in range(m + 1)], tck)
+        out += [seg[0]] + list(zip(map(float, fx), map(float, fy)))[1:-1]
+    for k, c in reversed(keep):                      # round the corners that have a size
+        d = rounds.get(c)
+        if not d:
+            continue
+        m = len(out)
+        walk = lambda sgn: next(j for j in range(1, m) if math.hypot(out[(k + sgn * j) % m][0] - c[0],
+                                                                    out[(k + sgn * j) % m][1] - c[1]) >= d)
+        jb, jf = walk(-1), walk(1)
+        a, b = out[(k - jb) % m], out[(k + jf) % m]
+        curve = [((1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0],
+                  (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]) for t in [u / 12 for u in range(1, 12)]]
+        span = {(k + j) % m for j in range(-jb + 1, jf)}
+        lo = min(span)
+        if max(span) - lo == len(span) - 1:          # the span does not wrap round the start
+            out = out[:lo] + curve + out[max(span) + 1:]
+        else:
+            out = [q for i, q in enumerate(out) if i not in span] + curve
+    return out
+
+
 def both(pts):
     """A left-side px polygon and its mirror image, in mm, not smoothed (small hard-edged parts)."""
     return [mm(pts), mm(flip(pts))]
@@ -603,7 +650,7 @@ DRL_MAIN = [(165.0, 558.5), (166.0, 556.8), (169.5, 556.6), (172.2, 557.7), (174
 # the bracket: top bar sloping down to a small rounded corner, straight slanted side, sharp lower
 # corner, bottom bar back to the same x as the top bar's end
 DRL_BRACKET = [(232, 565.6), (238, 566.5), (243, 567.5), (250, 568.5), (255, 569.5), (261, 570.5),
-               (265, 571.5), (267.4, 572.7), (268.7, 574.4), (269.6, 576.8), (270.5, 579.4), (271.4, 582),
+               (265, 571.5), (268.4, 573.2), (269.6, 576.8), (270.5, 579.4), (271.4, 582),
                (272.4, 585), (273.4, 588), (274.4, 591), (275.4, 594), (276.4, 597), (277.5, 600),
                (277.6, 601.6),
                (267, 601.6), (255, 600.6), (245, 599.6), (237, 598.6), (232, 597.7), (231.8, 593.8),
@@ -612,6 +659,13 @@ DRL_BRACKET = [(232, 565.6), (238, 566.5), (243, 567.5), (250, 568.5), (255, 569
                (265.3, 577.4),
                (264, 576.5), (260, 575.6), (255, 574.6), (249, 573.6), (243, 572.6), (238, 571.6),
                (234.5, 570.5), (232.4, 569.6)]
+# the only sharp corners of the light guides: the band's square top end and the wave's end; the
+# bracket's bar ends, its sharp outer bottom corner and its inner corners, and its outer top corner,
+# rounded over 2.5 px; everything between them is faired smooth (`fair`)
+DRL_MAIN_CORNERS = [(166.0, 556.8), (174.2, 559.3), (264.6, 586.6), (265, 591.0)]
+DRL_BRACKET_CORNERS = [(232, 565.6), (268.4, 573.2), (277.6, 601.6), (232, 597.7), (231.8, 593.8), (270.4, 596.2),
+                       (265.3, 577.4), (232.4, 569.6)]
+DRL_BRACKET_ROUND = {(268.4, 573.2): 2.5}
 EYE = (198, 564.5, 11.5)                                         # projector (see-through)
 
 # grille (single frame): outer edge
@@ -710,7 +764,7 @@ def spec():
     i_open, i_shut = sort_cells(i_cells, i_clip, [(FOG[0], FOG[1], FOG_BEZEL)])
 
     # --- lamps ------------------------------------------------------------------------------------
-    drl = [DRL_MAIN, DRL_BRACKET]
+    drl = [fair(DRL_MAIN, DRL_MAIN_CORNERS, sigma=0.4), fair(DRL_BRACKET, DRL_BRACKET_CORNERS, DRL_BRACKET_ROUND)]
     eyes = both(circ(*EYE))
     # the part of the tab the fender seam's end cap would cut, outside the car's straight side
     tab_patch = mm(clip_half(box(114, 612, 140, 629, 0.01), (125.5, 600), (125.5, 640), (100, 620)))
@@ -784,4 +838,7 @@ def spec():
     ]
     colors = {"black": [0.02, 0.02, 0.02], "body_silver": [0.6, 0.6, 0.6],
               "white": [0.961, 0.961, 0.961]}
+    for l in layers:                 # the small curved light guides keep their curves (0.002 mm)
+        if l["name"] == "Light guide":
+            l["tol"] = 0.002
     return {"name": "audi_a4_b8", "colors": colors, "layers": finish(layers)}

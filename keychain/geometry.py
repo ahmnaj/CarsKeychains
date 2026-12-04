@@ -43,9 +43,9 @@ def simplify(points, tol=0.01):
     return dp(loop[: far + 1])[:-1] + dp(loop[far:])[:-1]
 
 
-def _region(outline, holes, z0, z1):
+def _region(outline, holes, z0, z1, tol=0.01):
     def wire(points):
-        return cq.Wire.makePolygon([cq.Vector(x, y, z0) for x, y in simplify(points)], close=True)
+        return cq.Wire.makePolygon([cq.Vector(x, y, z0) for x, y in simplify(points, tol)], close=True)
 
     height = cq.Vector(0, 0, z1 - z0)
     face = cq.Face.makeFromWires(wire(outline), [wire(h) for h in holes or []])
@@ -102,7 +102,8 @@ def _bool(op, a, b, fuzzy):
 def layer_solid(layer, fuzzy=FUZZY_TRIES[0]):
     z0, z1 = layer["z"]
     regions = layer.get("regions") or [layer]
-    parts = [_region(r["outline"], r.get("holes"), z0, z1) for r in regions]
+    tol = layer.get("tol", 0.01)                         # optional: finer curves for small parts
+    parts = [_region(r["outline"], r.get("holes"), z0, z1, tol) for r in regions]
     return parts[0] if len(parts) == 1 else _bool("fuse", parts[0], parts[1:], fuzzy)
 
 
