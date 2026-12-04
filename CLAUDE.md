@@ -31,7 +31,9 @@ pip install -r requirements.txt   # CadQuery; takes ~10 min on a fresh cloud mac
 ## Spec format
 
 `{"name", "colors": {name: [r,g,b] 0-1}, "layers": [{"name", "color", "z": [z0, z1], "outline": [[x,y],...], "holes": [[[x,y],...]]}]}`
-Units mm, front view: +X right, +Y up, Z up from the print bed. Layers are applied in
+Units mm, front view: +X right, +Y up, Z up from the print bed. A layer may add `"tol"`: how
+far (mm) the builder may move a curve when it drops points (default 0.01; 0.002 keeps small
+curved inlays such as light guides smooth instead of faceted). Layers are applied in
 order like paint: each layer carves its volume out of every earlier layer of another
 color. So: put the black backing first, then body paint, then inlays and trim.
 A layer with color `"void"` is empty space: it carves every earlier layer of any color
@@ -58,6 +60,48 @@ lower bumper told apart from the paint by its colour cast (paint has a slight bl
 ends), `untangle()` for inward offsets that loop at a narrow tip, and a groove whose two ends both
 leave through the straight top edge (clip it to the edge instead of using `groove()`, whose caps
 would join the ends).
+`cars/mg3/car.py` is the fifth (grey MG3, small 928x1152 photo, 0.085 mm per px): a grille of curved
+rails, posts and swept blades built as one lattice with see-through triangular gaps between them
+(`grille_parts`), `opened()`/`grow()` to drop see-through pieces with no room for a 0.55 mm slot and
+bevel pointed tips to a printable width, and patterns clipped to the smoothed outlines (the same
+curves `finish` makes) so nothing pokes into the body. Two lessons from it: a part lower than the
+body (the splitter band) needs the void above it (`sunk`), or a 0.2 mm skin of body colour covers
+it; and the body layer must not share the bottom silhouette with a later black part (each polygon
+is simplified on its own and the two copies leave crumbs): stop it inside the part below.
+Owner's review of the MG: fill the grille gaps and side intake cells with a low floor (1.8)
+and keep only the lower middle intake see-through; a mesh in a slot too narrow for staggered
+rows gets one column of whole diamonds on the slot's centre line (`side_cells`), not alternate
+rows of thin halves. The left hood-fender groove had come out filled: OpenCascade skipped one
+tool of a cut without an error, which the volume check cannot see. `geometry._recut` now checks
+after every cut that nothing is left inside each tool and cuts again by that tool alone. Compare
+the built model's left and right halves (volumes per colour) before every hand-over.
+Owner's choice on the MG3 (ask before repeating it elsewhere): no blank badge recess; the nose is
+left flat and the owner sticks the logo on top of the body.
+`cars/audi_a4_b8/car.py` is the sixth (silver Audi A4 B8, 928x1152 photo, 0.092 mm per px): a
+honeycomb grille measured cell by cell (`lattice`; columns 19 px apart, cells 11 px tall), and
+`sort_cells`, which clips cells 0.3 mm inside the frame so no hairline strip of mesh is left
+against it. Lesson: a groove floor that ends exactly on the silhouette left the body joined by a
+zero-thickness skin across the groove (the hood pieces came out as one solid although every
+section looked split); the end caps now reach 0.6 px inside the edge (`CAP_IN`). Count the
+body-colour solids against the pieces the grooves should make before every hand-over.
+Owner's reviews of the Audi, with a photo of their own car (`reference/audi_a4_front2.jpg`).
+The hood crease is not a seam on the car, only a change in height, so it is a 0.2 mm step. The
+hood-fender line is a real seam and stays a groove: the owner first called both lines steps, then
+marked this one on their photo as a groove. When the owner asks for a change to several lines,
+confirm each line on their photo before you change it. The grille mesh and side intakes are
+filled at 2.0, not see-through. There is no badge recess: the mesh runs on behind where the logo
+goes, and the owner glues the logo on top (the same choice as on the MG3). For the headlights,
+study how their edges carry on into the body. On the A4 the fender edge runs into the lamp's
+outer top corner. A crease (`HL_CREASE`, a 0.2 mm ledge step) runs under the lamp from the fender
+seam corner to the grille frame and follows the washer cover's top seam where it passes over it.
+Trace the LED light guides as outlines from the bright pixels, row by row (`DRL_MAIN`,
+`DRL_BRACKET`), not as strokes along a centre line: strokes rounded the corners the owner asked
+for (the bracket's straight slanted side and sharp lower corner, the square top end of the band).
+A raw pixel trace is jagged; the owner sent it back. Fair it with `fair()`: smoothing splines
+between the named corners, which stay sharp or get a set rounding. Build it with `"tol": 0.002`,
+and look at the built STL's top faces up close, not only at the polygon.
+A groove that runs off the side where the keyring tab is cuts a notch into the tab with its end
+cap; fill the tab back in after the gaps (`tab_patch`).
 
 ## House style
 
@@ -98,8 +142,11 @@ is complete and follows the same rules (base 1.5, parts from 1.5, bumper 3.6, Ø
   8 mm tall, outer end with R3.5 rounded corners (1 mm flat between them), Ø4.0 hole 4.0 mm
   in from that end, full face height (3.0; 3.4 on the Ioniq). The hole center is 3.2 to
   3.6 mm outside the body edge, at 50 to 56% of the car's height. Where the tab meets the
-  car, only the 1.5 mm backing has concave R3.5 fillets. The owner rejected a tab pulled
-  into the body; keep it as on the references.
+  car, the tab has concave R3.5 fillets. The owner rejected a tab pulled into the body;
+  keep it as on the references.
+- Owner's rule since the Audi review ("premium look"): the tab is one flat height, the fillets
+  included (3.0, not a 1.5 backing step), and no body-colour surface is lower than the tab.
+  Body 3.4 with its steps at 3.2 and 3.0, and black details raised to match.
 - Simplification: headlights become black housings with colored inlays and see-through
   eyes; grilles become black recesses with chrome or body-color bars or a mesh; bull bars
   and bumpers are the tallest parts.

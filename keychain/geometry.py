@@ -43,9 +43,9 @@ def simplify(points, tol=0.01):
     return dp(loop[: far + 1])[:-1] + dp(loop[far:])[:-1]
 
 
-def _region(outline, holes, z0, z1):
+def _region(outline, holes, z0, z1, tol=0.01):
     def wire(points):
-        return cq.Wire.makePolygon([cq.Vector(x, y, z0) for x, y in simplify(points)], close=True)
+        return cq.Wire.makePolygon([cq.Vector(x, y, z0) for x, y in simplify(points, tol)], close=True)
 
     height = cq.Vector(0, 0, z1 - z0)
     face = cq.Face.makeFromWires(wire(outline), [wire(h) for h in holes or []])
@@ -102,7 +102,8 @@ def _bool(op, a, b, fuzzy):
 def layer_solid(layer, fuzzy=FUZZY_TRIES[0]):
     z0, z1 = layer["z"]
     regions = layer.get("regions") or [layer]
-    parts = [_region(r["outline"], r.get("holes"), z0, z1) for r in regions]
+    tol = layer.get("tol", 0.01)                         # optional: finer curves for small parts
+    parts = [_region(r["outline"], r.get("holes"), z0, z1, tol) for r in regions]
     return parts[0] if len(parts) == 1 else _bool("fuse", parts[0], parts[1:], fuzzy)
 
 
@@ -148,11 +149,36 @@ def _build(spec, fuzzy):
         new = solids[0] if len(solids) == 1 else _bool("fuse", solids[0], solids[1:], fuzzy)
         for other in list(bodies):
             if other != color:
-                bodies[other] = _bool("cut", bodies[other], new, fuzzy)
+                bodies[other] = _recut(_bool("cut", bodies[other], new, fuzzy), solids, fuzzy)
         if color == VOID:  # empty space: removes material from every color, adds nothing
             continue
         bodies[color] = _bool("fuse", bodies[color], new, fuzzy) if color in bodies else new
     return {c: b.clean() for c, b in bodies.items()}
+
+
+def _common_volume(a, b, fuzzy):
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+    algo = BRepAlgoAPI_Common(a.wrapped, b.wrapped)
+    algo.SetFuzzyValue(fuzzy)
+    algo.Build()
+    return cq.Shape.cast(algo.Shape()).Volume() if algo.IsDone() else 0.0
+
+
+def _recut(body, tools, fuzzy, tol=1e-3):
+    """OpenCascade can skip one tool of a cut without an error (a groove on one side of the
+    MG came out filled). Check that nothing is left inside each tool, and cut again by that
+    tool alone where something is."""
+    bb = body.BoundingBox()
+    for t in tools:
+        tb = t.BoundingBox()
+        if tb.xmin > bb.xmax or tb.xmax < bb.xmin or tb.ymin > bb.ymax or tb.ymax < bb.ymin \
+                or tb.zmin > bb.zmax or tb.zmax < bb.zmin:
+            continue
+        if _common_volume(body, t, fuzzy) > tol:
+            body = _bool("cut", body, t, fuzzy)
+            if _common_volume(body, t, fuzzy) > tol:
+                raise RuntimeError("cut left material inside a tool")
+    return body
 
 
 def export(spec, bodies, out_dir):
