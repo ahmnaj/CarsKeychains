@@ -73,6 +73,8 @@ rows of thin halves. The left hood-fender groove had come out filled: OpenCascad
 tool of a cut without an error, which the volume check cannot see. `geometry._recut` now checks
 after every cut that nothing is left inside each tool and cuts again by that tool alone. Compare
 the built model's left and right halves (volumes per colour) before every hand-over.
+Owner's choice on the MG3 (ask before repeating it elsewhere): no blank badge recess; the nose is
+left flat and the owner sticks the logo on top of the body.
 
 ## House style
 

@@ -1,7 +1,7 @@
 """MG3 front, body color grey.
 
 Traced from the owner's straight-on studio photo (reference/mg_front.webp, 928x1152 px; a second
-photo of a blue MG3, reference/mg3_front2.webp, was used for the badge's shape). The
+photo of a blue MG3 is in reference/mg3_front2.webp). The
 photo is small, so a pixel here is 0.085 mm: every line below was measured, not drawn by eye
 (darkest pixel of each seam on a local-contrast image, steepest brightness change for folds
 and edges, both sides of the car compared and agreeing). The car is symmetric about x=463.75
@@ -24,7 +24,7 @@ centre, all one lattice; the gaps between them filled low, at 1.8; V ornaments o
 top band), the C shaped side intakes (diamond mesh, its cells filled low like the grille; up
 the narrow slot beside the lip one column of diamonds on the slot's centre line) and the
 lower intake (diamond mesh, see-through: the owner wanted only this one open), and the
-splitter lip. The splitter's carbon-look top band is dark grey. The MG logo is a blank badge.
+splitter lip. The splitter's carbon-look top band is dark grey. The nose is left flat where the MG logo goes: the owner sticks the logo on top.
 Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm, free-standing grille bars 0.6 mm.
 """
 import math
@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from keychain.parts import BADGE_RECESS, BASE_TOP, SURFACE, keyring_tab_ref, layer, rounded_rect  # noqa: E402
+from keychain.parts import BASE_TOP, SURFACE, keyring_tab_ref, layer, rounded_rect  # noqa: E402
 
 CX, BOT = 463.75, 795.0         # symmetry axis and lowest point (the splitter's corner ends) (px)
 S = 62.5 / 732.5                # mm per photo pixel (body 97.5 to 830 px wide)
@@ -436,13 +436,6 @@ DRL = [(137, 514.8)] + [(x, y + 9.5) for x, y in HL_TOP[2:] if x <= 190]   # whi
 AMBER = [(204, 566.5), (222, 568.5), (240, 570.8), (258, 573), (265, 575.5), (258, 579.3), (240, 580.6),
          (222, 580.2), (205, 579.2), (202, 573)]                       # indicator
 EYE = (163.5, 557.5, 13)                                               # projector (see-through)
-# MG octagon: blank badge. Both photos show it foreshortened, as it sits on a nose sloping back:
-# its 45 degree corners measure 13.5 px across but only 12 down. Unsquashed by 13.5/12 (true shape
-# about 1.16:1), top kept where it is, 0.3 mm below the hood line groove.
-BADGE_Y = lambda y: 529.5 + (y - 529.5) * 13.5 / 12
-BADGE = [(CX - 11, 529.5), (CX + 11, 529.5), (CX + 24.5, BADGE_Y(541.5)), (CX + 24.5, BADGE_Y(555)),
-         (CX + 11.5, BADGE_Y(567)), (CX - 11.5, BADGE_Y(567)), (CX - 24.5, BADGE_Y(555)),
-         (CX - 24.5, BADGE_Y(541.5))]
 
 # the long fold that runs from the hood down beside the nose (the centre is proud), and the
 # crease under the nose where the bumper face turns down towards the grille (steepest
@@ -722,10 +715,9 @@ def spec():
     li_open = [q for q in li_open if max(x for x, _ in q) <= CX + 0.01]       # left half, mirrored
     li_shut = [q for q in li_shut if max(x for x, _ in q) <= CX + 0.01]
 
-    # --- lamps, badge ------------------------------------------------------------------------------
+    # --- lamps ------------------------------------------------------------------------------------
     drl = stroke(smooth_line(DRL), 0.5 / S)
     eyes = both(circ(*EYE))
-    badge = mm(BADGE)
 
     # panel lines: a black floor plus a void above it, so the body is cut clean through
     grooves, gaps, caps = [], [], []
@@ -782,7 +774,6 @@ def spec():
         *[layer(f"Panel line {n} (gap)", "void", z, 4.0, g) for n, z, g in gaps],
         *[layer("Light guide", "white", 2.0, 2.6, q) for q in lr(drl)],
         *[layer("Indicator", "orange", 2.0, 2.6, q) for q in lr(AMBER)],
-        *sunk("Badge", 3.4 - BADGE_RECESS, badge),
         *[layer("Projector", "void", 0, 4.0, e) for e in eyes],
     ]
     colors = {"black": [0.02, 0.02, 0.02], "body_grey": [0.749, 0.749, 0.749],
