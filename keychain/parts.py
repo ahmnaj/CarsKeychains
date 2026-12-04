@@ -67,7 +67,8 @@ def keyring_tab_ref(side_x, hole_y, outline, hole_offset=3.4):
 
     side_x: x of the car's side at the hole height; outline: silhouette (mm).
     Returns (tab, hole, [fillet_top, fillet_bottom]): tab goes in a black layer
-    0 to SURFACE with the hole, fillets in black layers 0 to BASE_TOP.
+    0 to SURFACE with the hole, fillets in black layers 0 to SURFACE (the owner wants one flat
+    tab since the Audi review; the older cars have them 0 to BASE_TOP).
     """
     h, rc, f = 4.0, 3.5, RING_NECK_FILLET
     hx = side_x - hole_offset

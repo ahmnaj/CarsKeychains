@@ -82,16 +82,21 @@ against it. Lesson: a groove floor that ends exactly on the silhouette left the 
 zero-thickness skin across the groove (the hood pieces came out as one solid although every
 section looked split); the end caps now reach 0.6 px inside the edge (`CAP_IN`). Count the
 body-colour solids against the pieces the grooves should make before every hand-over.
-Owner's review of the Audi, with a photo of their own car (`reference/audi_a4_front2.jpg`):
-the hood-fender line and the hood crease are not seams on the car, only changes in height, so
-they are 0.2 mm steps (hood 3.2, hood side 3.0, fender 2.8, fender edge 2.6), not grooves. A line
-seen in a studio photo can be a fold: check it in a photo of the real car before making it a groove.
-The grille mesh and side intakes are filled at 1.8, not see-through. There is no badge recess:
-the mesh runs on behind where the logo goes, and the owner glues the logo on top (the same choice
-as on the MG3). For the headlights, study how their edges carry on into the body. On the A4 the
-fender edge runs into the lamp's outer top corner. A crease (`HL_CREASE`, a 0.2 mm ledge step)
-runs under the lamp from the fender seam corner to the grille frame and follows the washer
-cover's top seam where it passes over it.
+Owner's reviews of the Audi, with a photo of their own car (`reference/audi_a4_front2.jpg`).
+The hood crease is not a seam on the car, only a change in height, so it is a 0.2 mm step. The
+hood-fender line is a real seam and stays a groove: the owner first called both lines steps, then
+marked this one on their photo as a groove. When the owner asks for a change to several lines,
+confirm each line on their photo before you change it. The grille mesh and side intakes are
+filled at 2.0, not see-through. There is no badge recess: the mesh runs on behind where the logo
+goes, and the owner glues the logo on top (the same choice as on the MG3). For the headlights,
+study how their edges carry on into the body. On the A4 the fender edge runs into the lamp's
+outer top corner. A crease (`HL_CREASE`, a 0.2 mm ledge step) runs under the lamp from the fender
+seam corner to the grille frame and follows the washer cover's top seam where it passes over it.
+Trace the LED light guides as outlines from the bright pixels, row by row (`DRL_MAIN`,
+`DRL_BRACKET`), not as strokes along a centre line: strokes rounded the corners the owner asked
+for (the bracket's straight slanted side and sharp lower corner, the square top end of the band).
+A groove that runs off the side where the keyring tab is cuts a notch into the tab with its end
+cap; fill the tab back in after the gaps (`tab_patch`).
 
 ## House style
 
@@ -132,8 +137,11 @@ is complete and follows the same rules (base 1.5, parts from 1.5, bumper 3.6, Ø
   8 mm tall, outer end with R3.5 rounded corners (1 mm flat between them), Ø4.0 hole 4.0 mm
   in from that end, full face height (3.0; 3.4 on the Ioniq). The hole center is 3.2 to
   3.6 mm outside the body edge, at 50 to 56% of the car's height. Where the tab meets the
-  car, only the 1.5 mm backing has concave R3.5 fillets. The owner rejected a tab pulled
-  into the body; keep it as on the references.
+  car, the tab has concave R3.5 fillets. The owner rejected a tab pulled into the body;
+  keep it as on the references.
+- Owner's rule since the Audi review ("premium look"): the tab is one flat height, the fillets
+  included (3.0, not a 1.5 backing step), and no body-colour surface is lower than the tab.
+  Body 3.4 with its steps at 3.2 and 3.0, and black details raised to match.
 - Simplification: headlights become black housings with colored inlays and see-through
   eyes; grilles become black recesses with chrome or body-color bars or a mesh; bull bars
   and bumpers are the tallest parts.

@@ -9,14 +9,20 @@ local-contrast image, creases from the steepest brightness change, both sides of
 (they agree to a pixel). The keychain runs from the hood (cut 4 mm above the headlights) down to
 the bottom of the front lip; mirrors, wheels and the windscreen are left off.
 
-Painted parts are silver. Panel lines are 0.40 mm grooves: the short hood shut line from the
-headlight to the grille's top corner, the fender-bumper seam down from the headlight's outer
-corner and out to the side, the seam between the bumper and the front lip, and the headlight
-washer covers. The hood is stepped, not grooved (owner's review): the centre at 3.2, outside the
-side crease 3.0, outside the hood-fender line 2.8, and the fender's side, outside the edge that
-runs into the headlight's outer top corner, 2.6. Round each headlight the ledge it sits on is a
-step (3.0) below the bumper face, down to the crease that runs under the headlight from the fender
-seam to the grille frame. The front lip is the most proud part (3.4).
+Painted parts are silver, never lower than the keyring tab (3.0; owner's review: the tab is one
+flat height and the body stands level with it or above, for a premium look). Panel lines are
+0.40 mm grooves: the hood-fender line from the windscreen into the headlight's outer top corner,
+the short hood shut line from the headlight to the grille's top corner, the fender-bumper seam
+down from the headlight's outer corner and out to the side, the seam between the bumper and the
+front lip, and the headlight washer covers. The hood's side crease is a step, not a groove
+(owner's review): the hood centre and the bumper at 3.4, the hood's side and the fender 3.2, and
+the fender's side, outside the edge that runs into the headlight's outer top corner, 3.0. Round
+each headlight the ledge it sits on is a step (3.2) below the bumper face, down to the crease that
+runs under the headlight from the fender seam to the grille frame. The front lip is the most
+proud part (3.6). The headlights' LED light guides are traced as outlines from the studio photo,
+pixel by pixel (owner's review: their corners): the wide band down the outer side that turns into
+the wave along the bottom, and the bracket at the inner end with its slanted straight side and
+sharp lower corner; as on the owner's car the wave stops short of the bracket.
 
 Black parts: the headlights (white LED light guides, see-through projector), the single-frame
 grille (raised frame, honeycomb mesh with its cells filled low; continuous under the rings, where
@@ -537,7 +543,7 @@ SIL = [(CX, BOT), (300, BOT), (282, BOT), (273.5, 769), (273, 765), (273.5, 761.
        (137, 540), (141.5, 535), (145.5, 530), (149.3, 525), (152, 520), (154.1, 515), (156.5, 510),
        (159.2, 506.5), (161.4, TOP), (CX, TOP)]
 
-# hood-fender line (darkest pixels; both sides agree): on the owner's car a step, not a seam
+# hood-fender line (darkest pixels; both sides agree): a seam (the owner confirmed it on their car)
 HOOD_FENDER = [(178.3, 490), (175.2, 493), (173.3, 496), (170.4, 499), (169, 502), (168.1, 505),
                (167.5, 510), (167.2, 516), (167.4, 521), (167.9, 526), (168.6, 532), (169.2, 538),
                (170, 544), (170.5, 552)]                      # into the headlight
@@ -578,13 +584,34 @@ HEADLIGHT = [(156.8, 549), (160, 547.9), (170, 547.6), (180, 547.6), (190, 548.3
              (250, 605.8), (240, 605.1), (230, 604), (220, 603.1), (210, 602.2), (200, 601.4),
              (190, 600.4), (180, 598.4), (170, 595.4), (160, 593), (153, 591.8), (150, 590.5),
              (149.5, 585), (149.8, 579), (150.6, 573), (151.8, 565), (153.3, 558), (154.6, 552.5)]
-# LED light guides (white): the wide one down the outer side and in a wave along the bottom,
-# and the bracket at the inner end (centre lines)
-DRL_SIDE = [(165.5, 559), (169.5, 566), (170.8, 574), (173, 582), (177, 587.5)]
-DRL_WAVE = [(170.8, 574), (173, 582), (177, 587.5), (186, 591), (198, 592.3), (210, 592.8), (220, 590.5),
-            (230, 588.2), (240, 587.3), (252, 588)]
-DRL_BRACKET = [(234, 568.5), (246, 570.3), (258, 572.3), (265, 574.5), (268.7, 579), (269.6, 586),
-               (268.7, 594), (264, 598.5), (252, 598), (240, 596.8), (234, 596.2)]
+# LED light guides (white), outlines traced from the white pixels (> 200) row by row: the wide
+# band down the outer side, which turns along the bottom into the wave; the wave ends 4 px short
+# of the bracket's side as on the owner's car (the studio car's touches it)
+DRL_MAIN = [(165.0, 558.5), (166.0, 556.8), (169.5, 556.6), (172.2, 557.7), (174.2, 559.3), (174.8, 562),
+            (174.9, 566), (175.6, 569), (175.8, 573), (177.2, 576.4), (178.6, 578.5), (179.6, 580.6),
+            (181, 582.4), (183, 583.5), (185.5, 584.5), (188, 585.4), (191, 586.4), (196, 587.4),
+            (203, 587.7), (209.5, 587.5),
+            (212, 586.6), (215, 585.5), (218.5, 584.5), (222, 583.3), (226, 582.1), (231, 581.6),
+            (237, 581.8), (243, 582.6), (250, 583.6), (257, 584.6), (262, 585.5), (264.6, 586.6),
+            (265.4, 588.5), (265, 591.0),
+            (259, 591.2), (251, 590.7), (244, 590.5), (238, 589.8), (232, 590.0), (229, 591.1),
+            (225.5, 592.3), (222.5, 593.5), (219.5, 594.5), (215.5, 595.6), (211, 596.5), (204, 596.7),
+            (197, 596.4), (190, 596.0), (184, 595.5), (180, 595),
+            (178.2, 593.5), (176.6, 591.6), (175, 590.2), (173.4, 588.6), (171.8, 587), (170.3, 585.5),
+            (168.8, 584.2), (167.4, 582.5), (167.4, 580), (166.6, 577), (165.8, 573.5), (165.2, 569),
+            (165, 564), (164.9, 560.5)]
+# the bracket: top bar sloping down to a small rounded corner, straight slanted side, sharp lower
+# corner, bottom bar back to the same x as the top bar's end
+DRL_BRACKET = [(232, 565.6), (238, 566.5), (243, 567.5), (250, 568.5), (255, 569.5), (261, 570.5),
+               (265, 571.5), (267.4, 572.7), (268.7, 574.4), (269.6, 576.8), (270.5, 579.4), (271.4, 582),
+               (272.4, 585), (273.4, 588), (274.4, 591), (275.4, 594), (276.4, 597), (277.5, 600),
+               (277.6, 601.6),
+               (267, 601.6), (255, 600.6), (245, 599.6), (237, 598.6), (232, 597.7), (231.8, 593.8),
+               (240, 593.9), (251, 594.7), (263, 595.6), (270.4, 596.2),
+               (270.3, 593), (269.8, 590), (269.2, 586.5), (268.3, 583.5), (267.3, 581.3), (266.3, 579.3),
+               (265.3, 577.4),
+               (264, 576.5), (260, 575.6), (255, 574.6), (249, 573.6), (243, 572.6), (238, 571.6),
+               (234.5, 570.5), (232.4, 569.6)]
 EYE = (198, 564.5, 11.5)                                         # projector (see-through)
 
 # grille (single frame): outer edge
@@ -610,7 +637,7 @@ I_RIM = 4.5                         # frame round the mesh (0.42 mm)
 I_HX, I_H, I_A, I_X0, I_Y0 = 17.2, 11.0, 9.6, 230.0, 699.0
 FOG = (187.5, 698.5)
 FOG_LENS, FOG_BEZEL = 11.0, 15.5
-FILL = 1.8                          # floor of the mesh cells (the owner wants no see-through mesh)
+FILL = 2.0                          # floor of the mesh cells (the owner wants no see-through mesh)
 
 # lower slot under the grille and its silver dividers
 SLOT = [(CX, 725.4), (400, 725.5), (374, 725.7), (358, 726.5), (350, 727.7), (342, 730.2), (334, 733.9),
@@ -619,11 +646,10 @@ DIVIDERS = [390.5, 438.5]
 DIV_W = 0.42 / S
 
 # hood side and fender, a step lower than the hood centre and the bumper: bounded by the crease,
-# the headlight and the fender seam (the grooves hide the step edge)
+# the headlight and the fender seam (the grooves hide the step edge); the fender is the same height,
+# the hood-fender groove between them; the fender's side (outside the fender edge, beside the
+# headlight) a step lower again
 SIDE = [(90, 485), (229, 485)] + CREASE[1:] + [(230, 572), (180, 578)] + FSEAM[:-2] + [(90, 620)]
-# fender (outside the hood-fender line) a further step down, and its side (outside the fender edge,
-# beside the headlight) another
-FENDER = [(90, 485), (182, 485)] + HOOD_FENDER[1:] + [(160, 570)] + FSEAM[:-2] + [(90, 620)]
 # (above y 527 the side is too narrow to print as its own step: it ends at the silhouette there)
 FENDER_SIDE = [(90, 485), (120, 485), (136, 521)] + SHOULDER[6:] + [(155, 575)] + FSEAM[:-2] + [(90, 620)]
 # the ledge round the headlight, above the crease and below the hood shut line, a step lower than
@@ -631,6 +657,7 @@ FENDER_SIDE = [(90, 485), (120, 485), (136, 521)] + SHOULDER[6:] + [(155, 575)] 
 LEDGE = HL_CREASE + [(322, 600), (320, 572)] + SHUT[::-1] + [(262, 590), (200, 594), (152, 588)] + FSEAM[1:5]
 
 LINES = {                           # name: (px line, how it ends)
+    "hood-fender line": (HOOD_FENDER, "top"),
     "hood shut line": (SHUT, "inside"),
     "fender seam": (FSEAM, "edge"),
     "lip seam": (LIPSEAM, "across"),        # one groove across the car, off the bottom edge
@@ -656,16 +683,15 @@ def spec():
     in_l, in_r = pair(INTAKE)
     slot = sym(SLOT)
     side_l, side_r = pair(SIDE)
-    fender_l, fender_r = pair(FENDER)
     fside_l, fside_r = pair(FENDER_SIDE)
     ledge_l, ledge_r = pair(LEDGE)
 
-    px_polys = [outline, lip, hl_l, hl_r, grille, in_l, in_r, slot, side_l, side_r, fender_l, fender_r,
+    px_polys = [outline, lip, hl_l, hl_r, grille, in_l, in_r, slot, side_l, side_r,
                 fside_l, fside_r, ledge_l, ledge_r]
     tangents = vertex_tangents(px_polys)
     sm = lambda p: smooth_path(p, tangents)
 
-    # grille: frame at 3.0, honeycomb at 2.6, its cells filled low (1.8); continuous under the
+    # grille: frame at 3.2, honeycomb at 2.8, its cells filled low (2.0); continuous under the
     # rings, where the owner puts the logo on top
     g_s = sm(grille)
     g_mesh = untangle(offset(g_s, G_RIM))
@@ -676,7 +702,7 @@ def spec():
     mirror_cells = lambda cs: [m for q in cs for m in ([mm(q)] if abs(centroid(q)[0] - CX) < 0.5
                                                           else [mm(q), mm(flip(q))])]
 
-    # side intakes: frame at 2.7, honeycomb at 2.3 round the fog lamp, its cells filled low (1.8)
+    # side intakes: frame at 2.9, honeycomb at 2.5 round the fog lamp, its cells filled low (2.0)
     i_s = sm(in_l)
     i_mesh = untangle(offset(i_s, I_RIM))
     i_clip = untangle(offset(i_s, I_RIM + MIN_W))
@@ -684,9 +710,10 @@ def spec():
     i_open, i_shut = sort_cells(i_cells, i_clip, [(FOG[0], FOG[1], FOG_BEZEL)])
 
     # --- lamps ------------------------------------------------------------------------------------
-    drl = [stroke(smooth_line(DRL_SIDE), 9.0), stroke(smooth_line(DRL_WAVE), 5.6),
-           stroke(smooth_line(DRL_BRACKET), 4.6)]
+    drl = [DRL_MAIN, DRL_BRACKET]
     eyes = both(circ(*EYE))
+    # the part of the tab the fender seam's end cap would cut, outside the car's straight side
+    tab_patch = mm(clip_half(box(114, 612, 140, 629, 0.01), (125.5, 600), (125.5, 640), (100, 620)))
     fog_bezel = both(circ(FOG[0], FOG[1], FOG_BEZEL, 64))
     fog_lens = both(circ(FOG[0], FOG[1], FOG_LENS, 64))
 
@@ -721,36 +748,38 @@ def spec():
 
     layers = [
         layer("Backing", "black", 0, BASE_TOP, outline),
+        # keyring tab one flat height, fillets included (owner's review: no steps in the tab)
         layer("Keyring tab", "black", 0, SURFACE, tab, holes=[tab_hole]),
-        *[layer("Keyring tab fillet", "black", 0, BASE_TOP, f) for f in tab_fillets],
-        # painted body: 3.2; hood sides and the ledge round the headlights 3.0, fender tops 2.8,
-        # fender sides 2.6; front lip 3.4
-        layer("Body", "body_silver", BASE_TOP, 3.2, outline),
-        *[layer("Hood side", "void", 3.0, 4.0, q) for q in (side_l, side_r)],
-        *[layer("Headlight ledge", "void", 3.0, 4.0, q) for q in (ledge_l, ledge_r)],
-        *[layer("Fender", "void", 2.8, 4.0, q) for q in (fender_l, fender_r)],
-        *[layer("Fender side", "void", 2.6, 4.0, q) for q in (fside_l, fside_r)],
-        layer("Front lip", "body_silver", BASE_TOP, 3.4, lip),
+        *[layer("Keyring tab fillet", "black", 0, SURFACE, f) for f in tab_fillets],
+        # painted body, never below the tab: 3.4; hood sides, fenders and the ledge round the
+        # headlights 3.2, fender sides 3.0; front lip 3.6
+        layer("Body", "body_silver", BASE_TOP, 3.4, outline),
+        *[layer("Hood side", "void", 3.2, 4.0, q) for q in (side_l, side_r)],
+        *[layer("Headlight ledge", "void", 3.2, 4.0, q) for q in (ledge_l, ledge_r)],
+        *[layer("Fender side", "void", SURFACE, 4.0, q) for q in (fside_l, fside_r)],
+        layer("Front lip", "body_silver", BASE_TOP, 3.6, lip),
         # groove floors before the black areas, gaps after them
         *[layer("Panel line end", "void", BASE_TOP, 4.0, c) for c in caps],
         *[layer(f"Panel line {n}", "black", 0, 2.5, g, holes=h) for n, g, h in grooves],
-        *sunk("Headlight L", 2.6, hl_l),
-        *sunk("Headlight R", 2.6, hl_r),
-        # grille: frame 3.0, mesh 2.6, cells filled to 1.8
-        *sunk("Grille", 3.0, grille),
-        layer("Grille mesh", "void", 2.6, 4.0, mm(g_mesh)),
+        *sunk("Headlight L", 2.8, hl_l),
+        *sunk("Headlight R", 2.8, hl_r),
+        # grille: frame 3.2, mesh 2.8, cells filled to 2.0
+        *sunk("Grille", 3.2, grille),
+        layer("Grille mesh", "void", 2.8, 4.0, mm(g_mesh)),
         *[layer("Grille cell", "void", FILL, 4.0, q) for q in mirror_cells(g_open + g_shut)],
-        # side intakes: frame 2.7, mesh 2.3, cells filled to 1.8, fog lamp bezel 2.7
-        *[q for i, p in enumerate((in_l, in_r)) for q in sunk(f"Side intake {'LR'[i]}", 2.7, p)],
-        *[layer("Intake mesh", "void", 2.3, 4.0, q) for q in both(i_mesh)],
+        # side intakes: frame 2.9, mesh 2.5, cells filled to 2.0, fog lamp bezel 2.9
+        *[q for i, p in enumerate((in_l, in_r)) for q in sunk(f"Side intake {'LR'[i]}", 2.9, p)],
+        *[layer("Intake mesh", "void", 2.5, 4.0, q) for q in both(i_mesh)],
         *[layer("Intake cell", "void", FILL, 4.0, q) for p in i_open + i_shut for q in both(p)],
-        *[layer("Fog lamp bezel", "black", 0, 2.7, q) for q in fog_bezel],
-        # lower slot: black at 2.2 with silver dividers
-        *sunk("Lower slot", 2.2, slot),
-        *[layer("Slot divider", "body_silver", BASE_TOP, 3.0, q) for q in dividers],
+        *[layer("Fog lamp bezel", "black", 0, 2.9, q) for q in fog_bezel],
+        # lower slot: black at 2.4 with silver dividers
+        *sunk("Lower slot", 2.4, slot),
+        *[layer("Slot divider", "body_silver", BASE_TOP, 3.2, q) for q in dividers],
         *[layer(f"Panel line {n} (gap)", "void", 2.5, 4.0, g, holes=h) for n, g, h in gaps],
-        *[layer("Light guide", "white", 2.0, 2.6, q) for d in drl for q in both(d)],
-        *[layer("Fog lamp lens", "white", 2.1, 2.7, q) for q in fog_lens],
+        *[layer("Light guide", "white", 2.2, 2.8, q) for d in drl for q in both(d)],
+        *[layer("Fog lamp lens", "white", 2.3, 2.9, q) for q in fog_lens],
+        # the fender seam's end cap and gap run on past the side into the tab: fill the tab back
+        layer("Keyring tab (seam end)", "black", 0, SURFACE, tab_patch),
         *[layer("Projector", "void", 0, 4.0, e) for e in eyes],
     ]
     colors = {"black": [0.02, 0.02, 0.02], "body_silver": [0.6, 0.6, 0.6],
