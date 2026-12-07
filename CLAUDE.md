@@ -102,6 +102,15 @@ between the named corners, which stay sharp or get a set rounding. Build it with
 and look at the built STL's top faces up close, not only at the polygon.
 A groove that runs off the side where the keyring tab is cuts a notch into the tab with its end
 cap; fill the tab back in after the gaps (`tab_patch`).
+`cars/kaiyi_x3_ev/car.py` is the seventh (white Kaiyi/Cowin X3 EV, 1856x2304 photo, 0.040 mm per
+px): white body with a blue trim loop over a dark-grey lower bumper and arch cladding (both
+`sunk`), a hood line that turns up at both headlight tips and leaves through the top edge (each
+end's cap clipped from a stroke of that end alone: one clip of the whole line joined the ends by a
+zero-width bridge), and grille gaps split into narrow x-bands (`pieces`) because a concave clip
+self-intersected and the cut lost material. Lessons: a polygon must not share an edge with a groove
+(the chrome strip over the grille seam left a row of crumbs; overlap 1.5 px into the groove and
+paint its floor black again after it), and the body polygon must stay on the silhouette points
+where other parts meet it (a corner 0.5 px outside left a crumb no later part covered).
 
 ## House style
 
