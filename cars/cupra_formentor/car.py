@@ -19,19 +19,22 @@ under the corner pockets of the lower intake and rises as a wing to the tip of e
 it all the black lip (2.6).
 
 Black parts: the headlights (white LED light guide in its arrow shape, silver projector field with
-a see-through lens, silver reflector row), the upper grille (dark grey frame 3.0, mesh 2.8 of
-slanted bars and rows, cells filled low at 2.0 as on the owner's last three cars, blank badge in
-the logo's outline 0.3 below the mesh), the side vents with their bar, the fog lamps (see-through
-lens), and the lower intake (dark grey band and blades, mesh 2.8, the middle cells see-through
-and the corner cells filled, the black mount in the middle). Printed with a 0.2 mm nozzle:
-nothing thinner than 0.3 mm.
+a white lens, and the silver reflector pod: straight sides with rounded corners), the upper grille
+(dark grey frame 3.0, mesh 2.8 of slanted bars and rows, cells filled low at 2.0 as on the owner's
+last three cars), the side vents with their bar, the fog lamps (white lens in a black rim), and
+the lower intake (dark grey band and blades, mesh 2.8, the middle cells see-through and the corner
+cells filled, in rows that follow the frame, the black mount in the middle). Printed with a 0.2 mm
+nozzle: nothing thinner than 0.3 mm.
+
+Owner's review: the keyring tab at the body's height (3.4); the lenses white, not see-through;
+and the Cupra logo modeled in copper (3.2, on this car only: the house rule is still no logos).
 """
 import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from keychain.parts import BASE_TOP, SURFACE, keyring_tab_ref, layer, rounded_rect  # noqa: E402
+from keychain.parts import BASE_TOP, keyring_tab_ref, layer, rounded_rect  # noqa: E402
 
 CX, BOT = 894.75, 1726.0        # symmetry axis and lowest point (bottom of the black lip) (px)
 S = 62.5 / 1586.5               # mm per photo pixel (cladding 101.5 to 1688 px)
@@ -559,6 +562,24 @@ def sort_cells(cells, region, discs=()):
     return open_, shut
 
 
+def rounded_at(pts, radii, n=10):
+    """Closed polygon with straight sides and each corner rounded by its own radius (px): a circle
+    arc tangent to both sides."""
+    out = []
+    for i, v in enumerate(pts):
+        a, b, r = pts[i - 1], pts[(i + 1) % len(pts)], radii[i]
+        ua, ub = _unit(a[0] - v[0], a[1] - v[1]), _unit(b[0] - v[0], b[1] - v[1])
+        half = math.acos(max(-1.0, min(1.0, ua[0] * ub[0] + ua[1] * ub[1]))) / 2
+        t = r / math.tan(half)                       # tangent points this far from the corner
+        p0, p1 = (v[0] + ua[0] * t, v[1] + ua[1] * t), (v[0] + ub[0] * t, v[1] + ub[1] * t)
+        bis = _unit(ua[0] + ub[0], ua[1] + ub[1])
+        c = (v[0] + bis[0] * r / math.sin(half), v[1] + bis[1] * r / math.sin(half))
+        a0, a1 = math.atan2(p0[1] - c[1], p0[0] - c[0]), math.atan2(p1[1] - c[1], p1[0] - c[0])
+        da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+        out += [(c[0] + r * math.cos(a0 + da * k / n), c[1] + r * math.sin(a0 + da * k / n)) for k in range(n + 1)]
+    return out
+
+
 def rounded(pts, r, n=4):
     """Closed polygon with its corners rounded (quadratic curve r px either side of each corner)."""
     out = []
@@ -629,8 +650,10 @@ DRL = [(188, 1088.5), (418, 1159.5), (448, 1169.5), (418, 1167), (226, 1110.5), 
 # the row of LED reflectors under the long arm (silver)
 PROJ = [(201.5, 1112.5), (296, 1140.3), (201.5, 1167)]
 LENS = (226, 1140, 12)
-REFL = [(291, 1169), (338, 1158), (380, 1165), (422, 1178), (426, 1186), (420, 1199), (400, 1202.5),
-        (300, 1196), (292, 1190)]
+# (the reflector is a pod with straight sides and rounded corners: its top right side runs parallel
+# to the light guide's arm, 0.33 mm below it, its top left side rises to meet it)
+REFL_CORNERS = [((292, 1172), 6), ((350, 1155.8), 22), ((421, 1176.3), 8), ((425.5, 1192), 7),
+                ((405, 1201), 14), ((300, 1194.5), 7), ((290, 1185), 6)]
 
 # upper grille: outer edge (contour of the dark area; the shut line round it is the frame's edge)
 GRILLE = [(CX, 1164), (800, 1164.5), (716, 1164.5), (646, 1165.5), (604, 1166.8), (569, 1167.5),
@@ -652,8 +675,15 @@ GRILLE_IN = [(CX, 1179.5), (750, 1178.5), (650, 1180), (560, 1183), (540, 1184.5
 # mesh: bars slanting down towards the middle (x = X0 + i * PITCH + K * (y - Y0); they meet their
 # mirror images in V's under the badge) and rows of ledges
 UP_MESH = dict(x0=573.0, y0=1255.0, pitch=72.5, k=1.55, rows=[1171.5 + 33.5 * j for j in range(8)])
-# blank badge: the logo's outline (the V-topped triangle, 4 px round the copper)
+# the badge's black ground (the V-topped triangle round the logo); the mesh keeps clear of it
 BADGE = [(CX, 1245), (815, 1220), (CX, 1352)]
+# the logo (copper, the owner asked for it on this car only): left half from the top of the centre
+# V round the outer tip, the hook, the notch under the top bar, the lower arm down to the bottom
+# point, and back up the slit between the two arms and the inner triangle to its arched top
+LOGO = [(CX, 1249), (823, 1222.6), (819.6, 1225.4), (840, 1257.2), (844, 1261.8), (847.5, 1262.6),
+        (854, 1257.8), (850.2, 1246.8), (874, 1257), (872.4, 1261), (854, 1269.4), (851.6, 1275.8),
+        (882.8, 1326), (CX - 4, 1337), (CX - 4, 1331), (876.3, 1284), (874.8, 1275), (880, 1271),
+        (886, 1268.3), (CX, 1266.6)]
 
 # side vent and the bar across it
 VENT = [(192, 1282), (199, 1293.8), (204.5, 1299), (209.5, 1304), (214.5, 1310), (219.5, 1315),
@@ -775,12 +805,105 @@ def fit(cells, region, obstacles=(), min_w=MIN_W + 1.5):
     return out
 
 
+def bar_x(m, i, y):
+    return m["x0"] + i * m["pitch"] + m["k"] * (y - m["y0"])
+
+
+def tidy(poly, eps=0.5):
+    """A clipped piece without the loops and spikes a concave clip can leave at a corner (they
+    make the solid self-intersect): loops cut out, then points closer than eps px dropped and
+    points where the outline doubles back on itself removed."""
+    def cross(o, p, q):
+        return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0])
+    pts = list(poly)
+    found = True
+    while found:                                     # cut out the smaller side of each crossing
+        found = False
+        n = len(pts)
+        for i in range(n):
+            a, b = pts[i], pts[(i + 1) % n]
+            for j in range(i + 2, n):
+                if (j + 1) % n == i:
+                    continue
+                c, d = pts[j], pts[(j + 1) % n]
+                d1, d2, d3, d4 = cross(c, d, a), cross(c, d, b), cross(a, b, c), cross(a, b, d)
+                if d1 * d2 < 0 and d3 * d4 < 0:
+                    t = d1 / (d1 - d2)
+                    x = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+                    loop, rest = [x] + pts[i + 1:j + 1], pts[:i + 1] + [x] + pts[j + 1:]
+                    pts = rest if area(rest) >= area(loop) else loop
+                    found = True
+                    break
+            if found:
+                break
+    changed = True
+    while changed and len(pts) > 3:
+        changed = False
+        for i in range(len(pts)):
+            a, v, b = pts[i - 1], pts[i], pts[(i + 1) % len(pts)]
+            ua, ub = _unit(a[0] - v[0], a[1] - v[1]), _unit(b[0] - v[0], b[1] - v[1])
+            if math.dist(a, v) < eps or ua[0] * ub[0] + ua[1] * ub[1] > math.cos(math.radians(20)):
+                pts = pts[:i] + pts[i + 1:]
+                changed = True
+                break
+    return pts
+
+
+def row_cells(m, lines, region, d=WEB / 2, min_h=MIN_W + 1.5, merge=False):
+    """Cells in rows between curves (`lines`: y = f(x), top to bottom; the first and the last are
+    the frame's inner edges, the others rows of the mesh, which the cells keep d from), cut by the
+    mesh's slanted bars: every cell has the same slant and pitch, and its top and bottom follow the
+    curves. With merge, where the rows get too low one cell spans them all. Cells are clipped to
+    the region; pieces under half a cell or too narrow go, so only whole cells and cells cut
+    cleanly by the frame are left."""
+    dx = d * math.sqrt(1 + m["k"] ** 2)
+    last = len(lines) - 1
+
+    def meet(i, f, off, side):
+        """Where bar i (moved side*dx) crosses the curve f (moved off px down)."""
+        lo, hi = 1300.0, 1800.0
+        for _ in range(60):
+            y = (lo + hi) / 2
+            if y - f(bar_x(m, i, y) + side * dx) - off > 0:
+                hi = y
+            else:
+                lo = y
+        return bar_x(m, i, y) + side * dx, y
+
+    def cell(i, j0, j1):
+        t_off, b_off = (d if j0 > 0 else 0.0), (-d if j1 < last else 0.0)
+        ft, fb = lines[j0], lines[j1]
+        a, b = meet(i, ft, t_off, 1), meet(i + 1, ft, t_off, -1)
+        c, e = meet(i + 1, fb, b_off, -1), meet(i, fb, b_off, 1)
+        if b[0] - a[0] < 2 or c[0] - e[0] < 2 or min(e[1] - a[1], c[1] - b[1]) < min_h:
+            return None
+        xs_t = [a[0] + (b[0] - a[0]) * u / 6 for u in range(1, 6)]
+        xs_b = [c[0] + (e[0] - c[0]) * u / 6 for u in range(1, 6)]
+        return ([a] + [(x, ft(x) + t_off) for x in xs_t] + [b, c] + [(x, fb(x) + b_off) for x in xs_b] + [e])
+
+    cells = []
+    for i in range(-12, 12):
+        row = [cell(i, j, j + 1) for j in range(last)]
+        if merge and any(q is None for q in row):
+            row = [cell(i, 0, last)]
+        for q in row:
+            if q is None:
+                continue
+            whole = area(q)
+            r = clip_convex(region, q if convex(q) else hull(q))
+            if not r or area(r) < 0.5 * whole or width(r) < MIN_W + 1.5:
+                continue
+            cells.append(tidy(r))
+    return cells
+
+
 def spec():
     outline = sym(SIL)
 
     # keyring tab as on the reference models, hole at 53% of the height
     hole_y = 0.53 * (BOT - TOP)
     tab, tab_hole, tab_fillets = keyring_tab_ref((102 - CX) * S, hole_y * S, mm(outline))
+    tab_top = 3.4                    # the owner: tab and body at one height
 
     i = SIL.index
     # --- painted body: ends inside the parts drawn over it (skirt, intake, cladding)
@@ -820,13 +943,25 @@ def spec():
     pocket_in = untangle(offset(pocket, MIN_W + 3.5))   # (the blade is smoothed, its raw edge is not)
     mount_l = [(848, 1554), (CX + 1, 1554), (CX + 1, 1632), (848, 1632)]
     lo = para_cells(LO_MESH)
-    lo_main = fit(lo, main_in, [mount_l])
-    lo_open = [c for c in lo_main if centroid(c)[0] > 520]
-    lo_shut = [c for c in lo_main if centroid(c)[0] <= 520] + fit(lo, pocket_in)
+    lo_open = [c for c in fit(lo, main_in, [mount_l]) if centroid(c)[0] > 520]
+    # left of the wing's top corner the cells are filled; they come in rows that follow the frame:
+    # above the blade the band's inner edge, the mesh row at 1507 and the blade's top, in the
+    # pocket under the blade one row of tall cells between the blade's lower edge and the
+    # pocket's, all cut by the same bars as the mesh (slant and pitch)
+    inner = MIN_W + 1.5
+    band_y = lambda x: interp(sorted(BAND_IN[:BAND_IN.index((262, 1540)) + 1]), x) + inner
+    blade_top_y = lambda x: interp(BLADE_TOP, x) - inner
+    above = [c for c in row_cells(LO_MESH, [band_y, lambda x: 1507.0, blade_top_y], main_in)
+             if centroid(c)[0] <= 520]
+    inner = MIN_W + 3.5
+    blade_y = lambda x: interp(sorted(BLADE_BOT), x) + inner
+    pocket_y = lambda x: interp(POCKET_EDGE, x) - inner
+    lo_shut = above + row_cells(LO_MESH, [blade_y, pocket_y], pocket_in)
     blade_l, blade_r = pair(BLADE)
 
     # --- headlight inlays -------------------------------------------------------------------------
     lens = circ(*LENS, 48)
+    refl = rounded_at([p for p, _ in REFL_CORNERS], [r for _, r in REFL_CORNERS])
 
     # --- panel lines: a black floor plus a void above it, so the body is cut clean through ----------
     outline_px = SIL + flip(SIL)[1:-1]
@@ -857,8 +992,8 @@ def spec():
     layers = [
         layer("Backing", "black", 0, BASE_TOP, outline),
         # keyring tab one flat height, fillets included
-        layer("Keyring tab", "black", 0, SURFACE, tab, holes=[tab_hole]),
-        *[layer("Keyring tab fillet", "black", 0, SURFACE, f) for f in tab_fillets],
+        layer("Keyring tab", "black", 0, tab_top, tab, holes=[tab_hole]),
+        *[layer("Keyring tab fillet", "black", 0, tab_top, f) for f in tab_fillets],
         # painted body 3.4; the cove round each fog lamp a step lower (3.2)
         layer("Body", "body_white", BASE_TOP, 3.4, body),
         *[layer("Fog lamp cove", "void", 3.2, 4.0, q) for q in both(ellipse(*COVE, n=96))],
@@ -869,11 +1004,10 @@ def spec():
         *[layer(f"Panel line {n}", "black", 0, 2.5, g) for n, g in grooves],
         *sunk("Headlight L", 2.8, hl_l),
         *sunk("Headlight R", 2.8, hl_r),
-        # upper grille: mesh 2.8, frame 3.0, cells 2.0, blank badge 0.3 below the mesh
+        # upper grille: mesh 2.8, frame 3.0, cells 2.0; the badge ground is mesh (2.8)
         *sunk("Grille", 2.8, grille),
         {**layer("Grille frame", "dark_grey", BASE_TOP, 3.0, grille), "holes": [grille_in]},
         *[layer("Grille cell", "void", 2.0, 4.0, q) for c in up_cells for q in both(c)],
-        *sunk("Badge", 2.5, mm(sym(BADGE))),
         # side vents 2.4 with the bar across at 2.8
         *[q for p in both(vent) for q in sunk("Side vent", 2.4, p)],
         *[layer("Side vent bar", "black", 0, 2.8, q) for q in both(vent_bar)],
@@ -891,18 +1025,21 @@ def spec():
         *[layer(f"Panel line {n} (gap)", "void", 2.5, 4.0, g) for n, g in gaps_v],
         # headlight inlays: light guide white 3.0, projector field and reflectors silver (flush)
         *[layer("Projector field", "silver", 2.2, 2.8, q) for q in both(PROJ)],
-        *[layer("Reflectors", "silver", 2.2, 2.8, q) for q in both(REFL)],
+        *[layer("Reflectors", "silver", 2.2, 2.8, q) for q in both(refl)],
         *[layer("Light guide", "white", 2.2, 3.0, q) for q in both(DRL)],
         # fog lamps: black lens rim 2.8 in the cove
         *[q for p in both(ellipse(*LAMP, n=96)) for q in sunk("Fog lamp", 2.8, p)],
-        # see-through: projector lenses, fog lamp lenses, the middle of the lower intake
-        *[layer("Projector lens", "void", 0, 4.0, q) for q in both(lens)],
-        *[layer("Fog lamp lens", "void", 0, 4.0, q) for q in both(ellipse(*LAMP_EYE, n=96))],
+        # lenses: white, flush (the owner wants them closed, not see-through)
+        *[layer("Projector lens", "white", 2.2, 2.8, q) for q in both(lens)],
+        *[layer("Fog lamp lens", "white", 2.2, 2.8, q) for q in both(ellipse(*LAMP_EYE, n=96))],
+        # the logo: copper, 0.4 proud of the mesh
+        layer("Logo", "copper", BASE_TOP, 3.2, mm(sym(LOGO))),
     ]
     colors = {"black": [0.02, 0.02, 0.02], "body_white": [0.961, 0.961, 0.961],
               "white": [0.961, 0.961, 0.961], "dark_grey": [0.271, 0.271, 0.271],
-              "silver": [0.6, 0.6, 0.6]}
+              "silver": [0.6, 0.6, 0.6], "copper": [0.72, 0.47, 0.35]}
     for l in layers:                 # the small inlays keep their shapes
-        if l["name"] in ("Light guide", "Projector field", "Reflectors", "Projector lens"):
+        if l["name"] in ("Light guide", "Projector field", "Reflectors", "Projector lens", "Fog lamp lens",
+                         "Logo"):
             l["tol"] = 0.002
     return {"name": "cupra_formentor", "colors": colors, "layers": finish(layers)}

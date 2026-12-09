@@ -111,6 +111,22 @@ self-intersected and the cut lost material. Lessons: a polygon must not share an
 (the chrome strip over the grille seam left a row of crumbs; overlap 1.5 px into the groove and
 paint its floor black again after it), and the body polygon must stay on the silhouette points
 where other parts meet it (a corner 0.5 px outside left a crumb no later part covered).
+`cars/cupra_formentor/car.py` is the eighth (white Cupra Formentor, 1790x2240 photo, 0.039 mm per
+px): slanted-bar meshes cut into parallelogram cells (`para_cells`), a copper logo, and lower-intake
+corner cells in rows that follow the frame (`row_cells`). Owner's review of it:
+- The keyring tab stands as high as the body (3.4 on this car, see House style).
+- Small lamp inlays are drawn as straight sides with rounded corners (`rounded_at`). Run a side
+  parallel to its neighbour at 0.3 mm or more. A raw traced polygon printed faceted, and the owner
+  sent it back as "not smooth".
+- Mesh cells in an odd-shaped pocket must look organized. Use whole cells of one slant and pitch, in
+  rows that follow the pocket's edges, plus cells cut cleanly by the frame (at least half a cell).
+  Do not use trimmed and bevelled leftovers of a straight grid (`fit`): the owner called them random.
+- A clip of a concave region can leave a tiny loop at a corner. Each face still passes `isValid`,
+  but the solid fails it, and `BRepAlgoAPI_Check` reports a self-intersection. Clean clipped
+  pieces with `tidy`.
+- Owner's choices for this car only (ask before repeating them): the projector and fog lamp lenses
+  are white inlays, not see-through; the logo is modeled (copper, 3.2, on the mesh at 2.8, no badge
+  recess), against the house rule of no logos.
 
 ## House style
 
@@ -154,8 +170,10 @@ is complete and follows the same rules (base 1.5, parts from 1.5, bumper 3.6, Ø
   car, the tab has concave R3.5 fillets. The owner rejected a tab pulled into the body;
   keep it as on the references.
 - Owner's rule since the Audi review ("premium look"): the tab is one flat height, the fillets
-  included (3.0, not a 1.5 backing step), and no body-colour surface is lower than the tab.
-  Body 3.4 with its steps at 3.2 and 3.0, and black details raised to match.
+  included (not a 1.5 backing step), and no body-colour surface is lower than the tab.
+  Body 3.4 with its steps at 3.2 and 3.0, and black details raised to match. Since the Cupra
+  review the tab's top is level with the body's top (3.4), not 3.0: the owner saw the step
+  between them.
 - Simplification: headlights become black housings with colored inlays and see-through
   eyes; grilles become black recesses with chrome or body-color bars or a mesh; bull bars
   and bumpers are the tallest parts.
