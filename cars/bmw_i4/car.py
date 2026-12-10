@@ -11,14 +11,16 @@ down to the bottom of the bumper; mirrors, wheels and the windscreen are left of
 
 Painted parts are blue (3.4), level with the keyring tab. Panel lines are 0.40 mm grooves: the
 hood shut line across above the kidneys from headlight to headlight, the hood-fender lines from
-the top edge down into each headlight's top, and the tow hook cover on the left side of the
+the top edge down into each headlight's top, the fender-bumper seams from each headlight's outer
+top corner out to the side, and the tow hook cover on the left side of the
 bumper (the right side has none). Height steps (0.2 mm) instead of grooves for the hard edges
 inside one part: the hood's two creases (the hood's sides 3.2, the centre 3.4) and the crease
-round each side intake (the intake's surround 3.2).
+round each side intake (the intake's surround 3.2). The panel lines go in before the parts they
+run into, so a groove cuts only the body and stops at the edge of a headlight.
 
 Black parts: the headlights (two white LED light guides in their bent shapes, silver projector
 modules inside them), the kidney grille (silver rims 3.6; inside them the closed grille panel at
-3.0 and 2.8 with its staggered pattern of small recessed flaps, and below it slats with the
+3.0 and 2.8 with its staggered pattern of small recessed rectangular flaps, and below it slats with the
 silver dashes), the bridge between the kidneys (3.2), the lower intake behind them with its slats,
 and the side intakes with their slats and the air curtain slot (open down to the backing). The
 BMW roundel is a blank badge, 0.3 mm below the nose, for the owner's own logo; the M badge on the
@@ -691,7 +693,7 @@ PANEL_FOLD, PANEL_END = 663.0, 731.0       # the closed panel's fold line and it
 # the panel's flaps: a staggered grid (centres of the marks, measured row by row)
 FLAP_ROWS = [(626.0, 0), (640.4, 1), (655.4, 0), (673.8, 1), (690.5, 0), (707.5, 1), (724.0, 0)]
 FLAP_X = ([307.5, 337.0, 366.6, 396.1, 425.6], [322.0, 352.0, 381.6, 411.4])
-FLAP = (13.0, 5.0, 3.0)                    # length, height, slant (top edge shifted right) (px)
+FLAP = (13.5, 5.0)                         # plain rectangles, length x height (px)
 # below the panel: slats with silver dashes
 DASHES = [(740.0, [308.0, 331.0, 358.3, 386.7, 415.0]), (757.0, [316.5, 344.5, 372.8, 401.5, 426.0]),
           (772.0, [330.3, 358.3, 387.0, 415.3]), (786.0, [343.5, 373.0, 401.5])]
@@ -736,9 +738,15 @@ TOW = [(240, 688.6), (250, 689), (262, 690), (270, 691), (274, 693), (276, 697),
        (275.5, 719.5), (272, 721.5), (262, 721), (252, 719.5), (248, 717.5), (245.5, 713), (242.5, 705),
        (240, 697), (238.7, 692), (238.9, 689.8)]
 
+# fender-bumper seam: from the headlight's outer top corner down and out to the side (darkest pixels,
+# both sides agree)
+FENDER_SEAM = [(83, 573), (79, 574.3), (77, 575.1), (75, 576), (73, 577.2), (71, 579), (69, 580.2),
+               (67, 581.8), (65, 583.2), (63, 585), (60, 587.5), (57, 590)]
+
 LINES = {                           # name: (px line, how it ends)
     "hood line": (HOOD_LINE, "lamps"),
     "hood-fender line": (HOOD_FENDER, "top"),
+    "fender seam": (FENDER_SEAM, "edge"),
 }
 
 
@@ -747,9 +755,17 @@ def ring(poly, d):
     return tidy(offset(poly, -d / 2)), tidy(offset(poly, d / 2))
 
 
-def parallelogram(cx, cy, length, h, slant):
-    return [(cx - length / 2 - slant / 2, cy + h / 2), (cx + length / 2 - slant / 2, cy + h / 2),
-            (cx + length / 2 + slant / 2, cy - h / 2), (cx - length / 2 + slant / 2, cy - h / 2)]
+def rect(cx, cy, length, h):
+    return [(cx - length / 2, cy + h / 2), (cx + length / 2, cy + h / 2),
+            (cx + length / 2, cy - h / 2), (cx - length / 2, cy - h / 2)]
+
+
+def extend(line, d0=0.0, d1=0.0):
+    """A px polyline lengthened by d0 px before its first point and d1 px past its last."""
+    (ax, ay), (bx, by) = line[0], line[1]
+    (cx, cy), (dx, dy) = line[-2], line[-1]
+    u, v = _unit(ax - bx, ay - by), _unit(dx - cx, dy - cy)
+    return [(ax + u[0] * d0, ay + u[1] * d0)] + list(line[1:-1]) + [(dx + v[0] * d1, dy + v[1] * d1)]
 
 
 def band(y0, y1, x0=0.0, x1=2 * CX):
@@ -765,8 +781,9 @@ def spec():
     tab_top = 3.4                    # the owner: tab and body at one height
 
     hl_l, hl_r = pair(HEADLIGHT)
-    low = sym([(CX, 740), (298, 740)] + LOW_TOP + C1_SIDE[C1_SIDE.index((233, 730)):] +
-              LOW_BOT)
+    low_px = sym([(CX, 740), (298, 740)] + LOW_TOP + C1_SIDE[C1_SIDE.index((233, 730)):] + LOW_BOT)
+    low_s = smooth_path(low_px, vertex_tangents([low_px]))
+    low = mm(low_s)
     # the step round each side intake: inside the crease, down to the ledge under the intake (the
     # crease's lower part reaches 2 px into the lower intake so the two do not share an edge)
     lower = [(x + 2, y) if y >= 727 else (x, y) for x, y in C1_SIDE]
@@ -790,7 +807,7 @@ def spec():
     keep_mid = clip_convex(offset(panel, MIN_W), band(PANEL_FOLD + MIN_W, PANEL_END - MIN_W))
     for y, k in FLAP_ROWS:
         for x in FLAP_X[k]:
-            f = parallelogram(x, y, *FLAP)
+            f = rect(x, y, *FLAP)
             region = keep_top if y < PANEL_FOLD else keep_mid
             c = clip_convex(f, region)
             if c and area(c) > 0.5 * area(f):
@@ -808,9 +825,14 @@ def spec():
     # --- side intake ------------------------------------------------------------------------------
     side = smooth_path(SIDE, vertex_tangents([SIDE]))
     frame = clip_convex(side, band(600, 820, 0, CURTAIN_X))
+    # slats run on to the blue edge of their opening (1.5 px into it, so they share no edge with it);
+    # the top slat of the side intake fades into the intake's top edge and stays as traced
     side_in = inset(hull(side), MIN_W)
-    side_slats = [clip_convex(stroke(smooth_line(s), SLAT_W), side_in) for s in SIDE_SLATS]
-    low_slats = [stroke(s, SLAT_W) for s in LOW_SLATS]
+    side_out = hull(offset(side, -1.5))
+    side_slats = [clip_convex(stroke(smooth_line(SIDE_SLATS[0]), SLAT_W), side_in)]
+    side_slats += [clip_convex(stroke(extend(smooth_line(s), 0, 15), SLAT_W), side_out) for s in SIDE_SLATS[1:]]
+    low_out = offset(low_s, -1.5)
+    low_slats = [clip_convex(low_out, stroke(extend(s, 20), SLAT_W)) for s in LOW_SLATS]
 
     # --- panel lines: a black floor plus a void above it, so the body is cut clean through -----------
     grooves, gaps_v, caps = [], [], []
@@ -824,6 +846,21 @@ def spec():
         caps.append(mm(clip_half(stroke(ln[:k + 1]), (0, TOP + CAP_IN), (1, TOP + CAP_IN), (CX, TOP - 50))))
         grooves.append(("hood-fender line", mm(g)))
         gaps_v.append(("hood-fender line", mm(stroke(ln))))
+    outline_px = list(outline)
+    seam_caps = []
+    for p in (FENDER_SEAM, flip(FENDER_SEAM)):           # off the side
+        g, cs = groove(smooth_line(p), outline_px)
+        assert len(cs) == 1
+        grooves.append(("fender seam", mm(g)))
+        gaps_v.append(("fender seam", mm(g)))
+        seam_caps += [mm(c) for c in cs]
+    caps += seam_caps
+    # the seam's end cap runs off the side into the keyring tab's top fillet: put the fillet back
+    # outside the car's side (the same side segment the groove is trimmed on)
+    a, b = mm([(63.5, 582), (62, 590)])
+    keep = mm([(30, 586)])[0]
+    top_fillet = max(tab_fillets, key=lambda f: max(q[1] for q in f))
+    tab_patch = [clip_half(top_fillet, a, b, keep)]
     tow = smooth_path(TOW, vertex_tangents([TOW]))
     tow_out, tow_in = ring(tow, GROOVE_W)
 
@@ -840,10 +877,14 @@ def spec():
         layer("Body", "body_blue", BASE_TOP, 3.4, outline),
         *[layer("Hood side", "void", 3.2, 4.0, p) for p in (hood_side_l, hood_side_r)],
         *[layer("Side intake surround", "void", 3.2, 4.0, p) for p in (flank_l, flank_r)],
-        # groove floors before the black areas, gaps after them
+        # panel lines before every part they run into: each part fills its own shape again, so a
+        # groove cuts only the body it belongs to (the owner's rule)
         *[layer("Panel line end", "void", BASE_TOP, 4.0, c) for c in caps],
         *[layer(f"Panel line {n}", "black", 0, 2.5, g) for n, g in grooves],
         layer("Panel line tow hook cover", "black", 0, 2.5, mm(tow_out), holes=[mm(tow_in)]),
+        *[layer(f"Panel line {n} (gap)", "void", 2.5, 4.0, g) for n, g in gaps_v],
+        layer("Panel line tow hook cover (gap)", "void", 2.5, 4.0, mm(tow_out), holes=[mm(tow_in)]),
+        *[layer("Keyring tab (seam end)", "black", 0, tab_top, f) for f in tab_patch],
         *sunk("Headlight L", 2.8, hl_l),
         *sunk("Headlight R", 2.8, hl_r),
         # grille: the lower intake and the kidneys 2.4, the bridge between the kidneys 3.2
@@ -865,8 +906,6 @@ def spec():
         *[layer("Side intake slat", "black", 0, 2.8, p) for s in side_slats for p in both(s)],
         # blank badge for the roundel, 0.3 below the nose
         *sunk("Badge", 3.1, mm(circ(*BADGE, 72))),
-        *[layer(f"Panel line {n} (gap)", "void", 2.5, 4.0, g) for n, g in gaps_v],
-        layer("Panel line tow hook cover (gap)", "void", 2.5, 4.0, mm(tow_out), holes=[mm(tow_in)]),
         # kidney rims: silver, the most proud part (3.6); dashes silver 3.0 on the slats
         *[layer("Kidney rim", "silver", BASE_TOP, 3.6, o, holes=[h])
           for o, h in zip(both(kid_out), both(kid_in))],

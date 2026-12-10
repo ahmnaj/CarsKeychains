@@ -136,6 +136,18 @@ differ by that groove ring. Lessons: a black part lower than the body (the 3.2 b
 kidneys) needs `sunk()`, or a 0.2 mm blue skin covers it; and an inward offset of a small rounded
 shape (the tow cover's seam ring) can make a spike at a tight corner that leaves the face invalid:
 clean ring offsets with `tidy`.
+Owner's review of the i4 (follow these from the first version on the next car):
+- Grille flaps are plain rectangles (`rect`): the real ones have a diagonal moulded inside, which
+  is left out; do not draw them as slanted parallelograms.
+- A groove must not notch the part it runs into (see What the owner expects): the panel-line
+  layers now come straight after the body, before the headlights and grilles.
+- Slats run on to the edge of their opening where the body begins, not to a traced end point a
+  few px short: clip an extended stroke to the opening grown 1.5 px (`extend`, `offset`), so the
+  slat tucks under the body wall and shares no edge with it.
+- Look for the fender-bumper seam at each lamp's outer corner: on the i4 a seam runs from the
+  headlight's outer top corner down and out to the side (`FENDER_SEAM`), and it was missed in the
+  first version. It splits off the fender corner (5 body solids). Its end cap runs into the
+  keyring tab's top fillet, so the fillet is put back outside the side line (`tab_patch`).
 
 ## House style
 
@@ -258,9 +270,11 @@ rules come from that review; follow them from the first version.
   at a corner, or stopping a fraction of a mm short of the edge, reads as cut off. Run the
   line a few px on into the part it meets (grille, air curtain, headlight glass, black trim,
   another groove) or right off the silhouette, and check each end in `tools/ends_view.py`.
-  To make that possible put the groove floors in before the black areas and the gaps after
-  them (a lower black part then keeps its own depth where a groove runs into it), and add
-  the headlight glass after the gaps.
+  A groove cuts only its own part (owner's BMW review: the hood line had notched the
+  headlight housing where it ran into it). Put the groove floors, end caps and gaps in before
+  every part a groove runs into (headlights, grilles, black trim, inlays): each part then fills
+  its own shape again, keeps its own height, and the groove ends exactly at its edge. Body
+  grooves cut only the body, black grooves only black parts.
 - A hard edge inside one part is not a groove (fourth Epiq review: the bumper corner edge
   beside the headlight, the edge from the air curtain to the grille frame). Show it as a
   0.2 to 0.4 mm height step. Grooves are for gaps between parts and for the creases the
