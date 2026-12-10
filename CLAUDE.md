@@ -127,6 +127,15 @@ corner cells in rows that follow the frame (`row_cells`). Owner's review of it:
 - Owner's choices for this car only (ask before repeating them): the projector and fog lamp lenses
   are white inlays, not see-through; the logo is modeled (copper, 3.2, on the mesh at 2.8, no badge
   recess), against the house rule of no logos.
+`cars/bmw_i4/car.py` is the ninth (blue BMW i4 M50, 895x1120 photo, 0.081 mm per px): a kidney
+grille built from one traced rim line (the bright edge of the frame): the silver rim, the frame's
+outer edge, the closed panel and its channel are all offsets of it (`offset`), so they stay
+parallel. Inside: a staggered grid of small recessed flaps (`FLAP_ROWS`, measured as blob
+centres) and slats with silver dashes. The tow hook cover is on the left side only, so the halves
+differ by that groove ring. Lessons: a black part lower than the body (the 3.2 bridge between the
+kidneys) needs `sunk()`, or a 0.2 mm blue skin covers it; and an inward offset of a small rounded
+shape (the tow cover's seam ring) can make a spike at a tight corner that leaves the face invalid:
+clean ring offsets with `tidy`.
 
 ## House style
 
