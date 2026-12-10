@@ -13,8 +13,8 @@ mirrors, wheels (the tyres show beside the lower bumper) and the windscreen are 
 Painted parts are charcoal (3.4), level with the keyring tab. Panel lines are 0.40 mm grooves: the
 hood shut line from headlight to headlight across the top of the roundel, the hood-fender lines
 from the top edge down into each headlight's top, the fender-bumper seams from each headlight's
-outer corner out to the side, the headlight washer covers under both lamps and the tow hook cover
-on the left of the bumper (the right side has none). Height steps (0.2 mm) for the folds inside
+outer corner out to the side, and the tow hook cover on the left of the bumper (the right side has
+none). The headlight washer covers are left off (the owner: too crowded for what they add). Height steps (0.2 mm) for the folds inside
 one part: the hood's power dome (the hood's sides 3.2, the dome 3.4) and the sloped strip under
 each headlight down to its crease (3.2). The panel lines go in before the parts they run into, so
 a groove cuts only the body and stops at the edge of a headlight.
@@ -24,10 +24,11 @@ and the white light guide along the lamp's bottom that turns up at its inner end
 (gloss black frames 3.6, the most proud part, with 12 vertical slats each at 3.0 on a 2.4 floor),
 the central intake (closed side panels and the bar under the mesh at 3.0, honeycomb mesh at 2.6
 with closed cells to 2.0: the real cells are 0.5 mm tall, too fine, so the mesh has half as many
-rows and columns of cells twice the size), and the side intakes (2.6, the openings either side of
+rows and columns of cells twice the size, in the real cells' proportions), and the side intakes (2.6, the openings either side of
 the fog lamp down to 1.8 with the bar across them, the fog lamp a silver lens in a black ring).
-The BMW roundel is a blank badge, 0.3 mm below the nose, for the owner's own logo. Printed with
-a 0.2 mm nozzle: nothing thinner than 0.3 mm.
+The BMW roundel is a blank round badge (3.35 mm across), 0.3 mm below the nose, for the owner's
+own logo; the hood line is lifted a little over it so the circle is not squashed against it.
+Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm.
 """
 import math
 import sys
@@ -675,18 +676,33 @@ SIL = [(CX, 849.0), (400, 849.0), (350, 848.5), (300, 847.5), (250, 847.5), (200
        (64, 582), (68, 576), (72.5, 570.5), (78, 565), (83, 560), (88, 555), (91.5, 550), (95.5, 545),
        (100, 540), (104.5, 535), (CX, TOP)]
 
-# hood shut line (darkest pixels): from inside the headlight's top across to the top of the roundel
-HOOD = [(198, 596.5), (205, 594), (212, 590.8), (220, 588.4), (230, 586.8), (240, 585.3), (250, 583.8),
-        (260, 582.3), (280, 579.6), (300, 578.0), (320, 576.9), (340, 576.0), (360, 575.0), (380, 574.2),
-        (400, 573.7), (420, 573.6), (CX, 573.6)]
+# BMW roundel on the nose: a blank round badge for the owner's logo (the owner's review: a true
+# circle, as wide as the roundel, not the photo's foreshortened ellipse): centre and radius
+BADGE = (CX, 592.5, 21.0)
+# hood shut line (darkest pixels): from inside the headlight's top across the top of the roundel.
+# The round badge is taller than the photo's ellipse, so the line is lifted over the middle (up to
+# 8.6 px at the centre, fading out 160 px either side) to keep 0.3 mm of body above the badge.
+HOOD_PX = [(198, 596.5), (205, 594), (212, 590.8), (220, 588.4), (230, 586.8), (240, 585.3), (250, 583.8),
+           (260, 582.3), (280, 579.6), (300, 578.0), (320, 576.9), (340, 576.0), (360, 575.0), (380, 574.2),
+           (390, 573.9), (400, 573.7), (410, 573.6), (420, 573.6), (430, 573.6), (CX, 573.6)]
+HOOD_LIFT, HOOD_LIFT_W = 8.6, 160.0
+
+
+def hood_y(x):
+    """The (lifted) hood line's y at px x, on the left half."""
+    u = min(1.0, abs(x - CX) / HOOD_LIFT_W)
+    return interp(HOOD_PX, x) - HOOD_LIFT * (1 - u * u) ** 2
+
+
+HOOD = [(x, hood_y(x)) for x, _ in HOOD_PX]
 HOOD_LINE = HOOD + flip(HOOD)[1:]
 # hood-fender line: from above the cut down into the headlight's top edge
 HOOD_FENDER = [(116, 525), (116, 533), (116.2, 541), (117, 549), (118, 557), (118.6, 563), (119.5, 568),
                (120.8, 573), (122.5, 578), (124, 584)]
 # the power dome's edge (steepest brightness change, both sides agree): from the cut down to the
 # shut line; the hood's sides are a step lower than the dome
-DOME = [(379, 525), (379, 535), (380, 540), (381, 545), (383, 550), (386.5, 555), (390.5, 560), (395, 565),
-        (399, 569), (402, 573.6)]
+DOME = [(379, 525), (379, 535), (380, 540), (381, 545), (383, 550), (386.5, 555), (390.5, 560), (395, 565)]
+DOME.append((396.5, hood_y(396.5)))     # it ends on the lifted hood line
 
 # headlight: outer edge of the dark housing (its top edge is the hood's edge)
 HEADLIGHT = [(105, 578.5), (115, 577), (122, 577.5), (140, 581), (160, 585), (180, 589), (200, 593),
@@ -697,24 +713,16 @@ HEADLIGHT = [(105, 578.5), (115, 577), (122, 577.5), (140, 581), (160, 585), (18
 # angel eyes (white rings, outer ellipse centre and radii, ring width) and the LED bar in each
 EYES = [((131.5, 617.0), 30.0, 23.5), ((188.0, 621.0), 26.5, 20.5)]
 EYE_W = 5.5
-EYE_BARS = [(117, 612.5, 141, 617.5), (172, 619.5, 205, 624.5)]
+EYE_BARS = [(119.5, 614.5, 143.5, 619.5), (171.5, 618.5, 204.5, 623.5)]   # centred in the rings
 # light guide along the lamp's bottom, turning up at its inner end (centre line of the bright pixels)
 DRL_W = 4.0
 DRL = [(86, 627), (92, 633), (99, 638), (110, 642.5), (122, 646), (135, 647.5), (150, 647.2), (165, 647.2),
        (190, 647.6), (205, 648.4), (218, 648.8), (226, 648), (228.1, 643), (226.8, 636), (223.5, 630)]
 # the crease under the lamp (steepest brightness change); the strip above it slopes back to the lamp
 EYELID = [(86, 644), (90, 652), (92, 659), (100, 664.5), (108, 667.5), (116, 669), (124, 670.5),
-          (129, 671), (133, 670.3), (156, 670.3), (177.5, 670.3), (182, 677), (196, 678), (212, 679.5), (228, 680.5),
+          (132, 671.5), (148, 673.5), (164, 675.5), (180, 677), (196, 678), (212, 679.5), (228, 680.5),
           (244, 681), (253.5, 681.6), (252, 677), (249, 672), (246, 668), (243, 663), (241.5, 658),
           (243, 650), (180, 650), (120, 647), (95, 641)]
-# headlight washer cover under the lamp (the seam round it)
-# (its top seam meets the lamp's lower edge and its bottom seam runs along the crease: the strips
-# of the sloped surface between them would be thinner than 0.3 mm)
-WASHER = [(134, 669.5), (136, 663.5), (141, 658.5), (150, 656.0), (160, 656.0), (168, 657.5), (174, 661.5),
-          (177.5, 666.5), (177.5, 669.8), (156, 670)]
-
-# BMW roundel on the nose (a blank badge for the owner's logo): centre and half axes
-BADGE = (CX, 587.5, 21.0, 12.5)
 
 # kidney: the outer edge of the gloss black frame (darkest pixels of the gap round it)
 KIDNEY = [(268, 621), (274, 615.5), (280, 612.5), (286, 611), (292, 610), (304, 609), (322, 608), (350, 608),
@@ -732,8 +740,10 @@ CENTRAL = [(CX, 765.5), (300, 765.5), (268, 765.5), (262, 766.5), (258.5, 769.5)
            (294, 832.5), (305, 835.5), (320, 837.5), (340, 838.7), (370, 839.6), (400, 840.1), (CX, 840.3)]
 MESH_X = 313.5                              # the mesh begins here; left of it a closed panel
 MESH_Y = (765.5, 824.0)                     # the mesh's rows; below them the bar over the lip
-# honeycomb (real columns 11.8 px apart, cells 6.2 px tall: drawn at twice that size)
-CELL_HX, CELL_H, CELL_A = 23.64, 12.4, 12.0
+# honeycomb, measured by autocorrelation: columns 11.75 px apart, each column's cells 6 px tall,
+# the next column half a cell lower; cells 15 px from tip to tip with 8.5 px flat tops and bottoms.
+# Too fine to print (0.48 mm cells): drawn at twice the size, same proportions (1.9 x 0.96 mm).
+CELL_HX, CELL_H, CELL_A = 23.5, 12.0, 17.0
 
 # side intake: the black opening, its right wall and the hooked tip of the blade under it
 SIDE = [(97, 818), (97, 790), (97.5, 775), (99.5, 765), (104, 757.5), (111, 753), (120, 751.5), (160, 751),
@@ -770,7 +780,7 @@ def spec():
     hl_l, hl_r = pair(HEADLIGHT)
     # the hood's sides: between the hood-fender line, the dome's edge, the shut line and the lamp
     i = HOOD.index
-    hood_side_l, hood_side_r = pair([(116, 515), (379, 515)] + DOME[1:-1] + HOOD[:i((400, 573.7)) + 1][::-1] +
+    hood_side_l, hood_side_r = pair([(116, 515), (379, 515)] + DOME[1:] + HOOD[:i(HOOD[14]) + 1][::-1] +
                                     [(200, 593), (180, 589), (160, 585), (140, 581)] + HOOD_FENDER[::-1][1:])
     lid_l, lid_r = pair(EYELID)
 
@@ -803,8 +813,6 @@ def spec():
     tab_patch = [clip_convex(clip_half(top_fillet, a, b, keep), near),
                  clip_convex(clip_half(tab, a, b, keep), near)]
     rings = []                                           # seams round small covers: (outer, inner) px
-    washer = smooth_path(WASHER, vertex_tangents([WASHER]))
-    rings += [ring(washer, GROOVE_W), ring(flip(washer), GROOVE_W)]
     rings.append(ring(rounded_at(TOW, [3.0] * 4, 6), GROOVE_W))
 
     def sunk(name, top, shape, color="black", z0=0):
@@ -836,8 +844,8 @@ def spec():
     cells = []
     for c in lattice(CX, (MESH_Y[0] + MESH_Y[1]) / 2, CELL_HX, CELL_H, CELL_A,
                      (MESH_X, MESH_Y[0], 2 * CX - MESH_X, MESH_Y[1])):
-        q = clip_convex(c, keep_cells)
-        if q and area(q) >= 0.45 * area(c) and width(q) >= MIN_W:
+        q = clip_convex(c, keep_cells)           # whole cells, and cells cut cleanly by the frame
+        if q and area(q) >= 0.5 * area(c) and max(y for _, y in q) - min(y for _, y in q) >= MIN_W:
             cells.append(q)
 
     # --- side intakes -------------------------------------------------------------------------------
@@ -872,7 +880,7 @@ def spec():
         *[layer("Kidney frame", "black", 0, 3.6, o, holes=[h]) for o, h in zip(both(kid), both(kid_in))],
         *[layer("Kidney slat", "black", 0, 3.0, p) for s in slats for p in both(s)],
         # blank badge for the roundel, 0.3 below the nose
-        *sunk("Badge", 3.1, mm(ellipse(*BADGE, 96))),
+        *sunk("Badge", 3.1, mm(circ(*BADGE, 96))),
         # central intake 2.6 (the mesh's webs): side panels and the bar over the lip 3.0, cells to 2.0
         *sunk("Central intake", 2.6, mm(cen)),
         *[layer("Central intake panel", "black", 0, 3.0, p) for p in both(panel)],
@@ -894,6 +902,6 @@ def spec():
               "white": [0.961, 0.961, 0.961], "silver": [0.6, 0.6, 0.6]}
     for l in layers:                 # the small inlays keep their shapes
         if l["name"] in ("Light guide", "Angel eye", "Eye bar", "Fog lamp lens", "Kidney frame",
-                         "Panel line cover", "Panel line cover (gap)"):
+                         "Panel line cover", "Panel line cover (gap)", "Badge", "Badge (space)"):
             l["tol"] = 0.002
     return {"name": "bmw_5_f10", "colors": colors, "layers": finish(layers)}
