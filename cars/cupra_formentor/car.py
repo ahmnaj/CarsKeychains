@@ -28,6 +28,7 @@ nozzle: nothing thinner than 0.3 mm.
 
 Owner's review: the keyring tab at the body's height (3.4); the lenses white, not see-through;
 and the Cupra logo modeled in copper (3.2, on this car only: the house rule is still no logos).
+The logo is the fifth colour, printed on its own and glued into a pocket 0.15 mm larger all round.
 """
 import math
 import sys
@@ -684,6 +685,10 @@ LOGO = [(CX, 1249), (823, 1222.6), (819.6, 1225.4), (840, 1257.2), (844, 1261.8)
         (854, 1257.8), (850.2, 1246.8), (874, 1257), (872.4, 1261), (854, 1269.4), (851.6, 1275.8),
         (882.8, 1326), (CX - 4, 1337), (CX - 4, 1331), (876.3, 1284), (874.8, 1275), (880, 1271),
         (886, 1268.3), (CX, 1266.6)]
+# the logo is printed on its own (a fifth colour) and glued in: the keychain gets a pocket in the
+# logo's outer outline (notches, slit and inner triangle filled, so it drops in) grown by LOGO_GAP
+LOGO_OUTER = LOGO[:LOGO.index((854, 1257.8)) + 1] + LOGO[LOGO.index((854, 1269.4)):LOGO.index((CX - 4, 1337)) + 1] + [(CX, 1337)]
+LOGO_GAP = 0.16                 # mm clearance on every side (at least 0.15 after the build simplifies it)
 
 # side vent and the bar across it
 VENT = [(192, 1282), (199, 1293.8), (204.5, 1299), (209.5, 1304), (214.5, 1310), (219.5, 1315),
@@ -897,6 +902,19 @@ def row_cells(m, lines, region, d=WEB / 2, min_h=MIN_W + 1.5, merge=False):
     return cells
 
 
+def grown(poly_mm, d):
+    """A closed mm polygon grown by d mm on every side, with round corners (exact offset)."""
+    import cadquery as cq
+    from OCP.BRepAdaptor import BRepAdaptor_CompCurve
+    from OCP.GCPnts import GCPnts_UniformAbscissa
+    wire = cq.Wire.makePolygon([cq.Vector(x, y, 0) for x, y in poly_mm], close=True).offset2D(d, "arc")[0]
+    curve = BRepAdaptor_CompCurve(wire.wrapped)
+    pts = GCPnts_UniformAbscissa(curve, 0.02)
+    out = [curve.Value(pts.Parameter(i)) for i in range(1, pts.NbPoints() + 1)]
+    out = [(p.X(), p.Y()) for p in out]
+    return out[:-1] if math.dist(out[0], out[-1]) < 1e-6 else out
+
+
 def spec():
     outline = sym(SIL)
 
@@ -1032,7 +1050,9 @@ def spec():
         # lenses: white, flush (the owner wants them closed, not see-through)
         *[layer("Projector lens", "white", 2.2, 2.8, q) for q in both(lens)],
         *[layer("Fog lamp lens", "white", 2.2, 2.8, q) for q in both(ellipse(*LAMP_EYE, n=96))],
-        # the logo: copper, 0.4 proud of the mesh
+        # the logo: copper, 0.4 proud of the mesh, in a pocket down to the backing with LOGO_GAP
+        # clearance all round (it is printed on its own and glued in)
+        layer("Logo pocket", "void", BASE_TOP, 4.0, grown(mm(sym(LOGO_OUTER)), LOGO_GAP)),
         layer("Logo", "copper", BASE_TOP, 3.2, mm(sym(LOGO))),
     ]
     colors = {"black": [0.02, 0.02, 0.02], "body_white": [0.961, 0.961, 0.961],
@@ -1040,6 +1060,6 @@ def spec():
               "silver": [0.6, 0.6, 0.6], "copper": [0.72, 0.47, 0.35]}
     for l in layers:                 # the small inlays keep their shapes
         if l["name"] in ("Light guide", "Projector field", "Reflectors", "Projector lens", "Fog lamp lens",
-                         "Logo"):
+                         "Logo pocket", "Logo"):
             l["tol"] = 0.002
     return {"name": "cupra_formentor", "colors": colors, "layers": finish(layers)}

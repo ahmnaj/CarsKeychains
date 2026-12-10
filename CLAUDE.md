@@ -127,6 +127,11 @@ corner cells in rows that follow the frame (`row_cells`). Owner's review of it:
 - Owner's choices for this car only (ask before repeating them): the projector and fog lamp lenses
   are white inlays, not see-through; the logo is modeled (copper, 3.2, on the mesh at 2.8, no badge
   recess), against the house rule of no logos.
+- A part in a fifth colour is printed on its own and glued in, so give it clearance. The Cupra logo
+  sits in a pocket down to the backing (1.5): its outer outline, with the notches and slit filled so
+  it drops in, grown 0.16 mm all round (`grown`, an exact round offset, built with `"tol": 0.002`).
+  The owner asked for 0.15 to 0.2 mm. Measure the built gap: at the default tolerance it came
+  out at 0.14. `thin_view` lists the gap ring; that one is expected.
 
 ## House style
 
