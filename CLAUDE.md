@@ -148,6 +148,16 @@ Owner's review of the i4 (follow these from the first version on the next car):
   headlight's outer top corner down and out to the side (`FENDER_SEAM`), and it was missed in the
   first version. It splits off the fender corner (5 body solids). Its end cap runs into the
   keyring tab's top fillet, so the fillet is put back outside the side line (`tab_patch`).
+`cars/bmw_5_f10/car.py` is the tenth (BMW 5 Series F10 LCI M Sport, black car in the photo, printed
+with a charcoal body at the owner's request; 895x1120 photo, 0.080 mm per px). Twin angel-eye rings
+(white ellipses round recessed eyes) and an L-shaped light guide along each lamp's bottom; gloss
+black kidney frames 3.6 with 12 slats each; a honeycomb mesh in the central intake drawn at twice the
+real cell size (the real cells are 0.5 mm tall); fog lamps in side intakes with openings and a bar.
+Lessons: on a black car the bumper's side runs inside the tyre that shows beside it, so trace the
+bumper edge, not the row scan. A small cover close to a lamp edge or a crease (the washer covers)
+leaves a hairline step strip: let its seam meet the lamp and run the crease along its groove. The
+fender seam's end cap here crosses the keyring tab's top edge, not only its fillet: patch both,
+clipped to a band round the cap so the patch does not run down the side into the body.
 
 ## House style
 
