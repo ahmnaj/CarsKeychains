@@ -171,6 +171,20 @@ before modelling them on the next car). Small inlays inside a ring (the LED bars
 it. Honeycomb meshes keep the real cells' proportions when scaled up: measure the lattice by
 autocorrelation (column pitch, cell height, stagger) and the cell's tip-to-tip width and flat
 length; the first version's cells were too pointed and printed as arcs.
+`cars/audi_a4_b8_v2/car.py` is the A4 B8 again, the standard car (the owner asked for a V2 next to
+the first, built from it, changing only what differs). Its photo (`reference/audi_a4_v2_front.jpg`)
+is the same studio shot as the first Audi's, whose grille had been edited: a fitted scale and shift
+(`N()`, checked on headlights, washers and intakes to a pixel) maps it onto the first trace, so the
+body, lamps and seams were kept and only the new parts measured. `reference/audi_a4_v2_front_aligned.png`
+is the photo resampled into that frame for overlays. New: a chrome surround (its own `chrome`
+filament, 3.6) round bars (2.8), posts set back (2.5) and cells (2.0), a plate panel with its
+holder's seam as a black groove, slatted intakes (cells as quads between slat and rib lines), and
+chrome slot dividers and strip. Lessons: the first Audi's "front lip" was the studio floor between
+the tyres (a better-lit photo showed the bumper ending at the seam above it), and its silhouette
+ran down the tyres at the lower corners: the bumper's side runs in from the tyre there. `opened()`
+mangles a clipped piece with many nearly collinear points (its corner bevels go random): use it
+only on simple convex cells. A chrome divider ending exactly on the strip's edge left a
+self-intersecting vertex (`BRepAlgoAPI_Check`): end such pieces inside the part they meet.
 
 ## House style
 
