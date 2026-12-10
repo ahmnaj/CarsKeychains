@@ -159,8 +159,9 @@ leaves a hairline step strip: let its seam meet the lamp and run the crease alon
 fender seam's end cap here crosses the keyring tab's top edge, not only its fillet: patch both,
 clipped to a band round the cap so the patch does not run down the side into the body.
 Owner's review of the F10: the badge recess is a true circle as wide as the roundel (not the photo's
-foreshortened ellipse); the hood line may be lifted a little over it (`hood_y`) so 0.3 mm of body
-stays between them. The headlight washer covers were removed (too crowded for what they add; ask
+foreshortened ellipse); the hood line may be lifted over it (`hood_y`) so 0.3 mm of body
+stays between them; spread the lift over the whole line (none at the lamps, a parabola flat at the
+centre), as a lift over the middle alone bent the line and the owner wanted it smooth again. The headlight washer covers were removed (too crowded for what they add; ask
 before modelling them on the next car). Small inlays inside a ring (the LED bars) sit centred in
 it. Honeycomb meshes keep the real cells' proportions when scaled up: measure the lattice by
 autocorrelation (column pitch, cell height, stagger) and the cell's tip-to-tip width and flat

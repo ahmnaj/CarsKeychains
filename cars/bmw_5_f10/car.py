@@ -680,18 +680,19 @@ SIL = [(CX, 849.0), (400, 849.0), (350, 848.5), (300, 847.5), (250, 847.5), (200
 # circle, as wide as the roundel, not the photo's foreshortened ellipse): centre and radius
 BADGE = (CX, 592.5, 21.0)
 # hood shut line (darkest pixels): from inside the headlight's top across the top of the roundel.
-# The round badge is taller than the photo's ellipse, so the line is lifted over the middle (up to
-# 8.6 px at the centre, fading out 160 px either side) to keep 0.3 mm of body above the badge.
+# The round badge is taller than the photo's ellipse, so the line is lifted to keep 0.3 mm of body
+# above it: 8.6 px at the centre, spread over the whole line from the lamps (no lift there) as a
+# parabola flat at the centre, so the line keeps its gentle arc (a lift over the middle alone bent it).
 HOOD_PX = [(198, 596.5), (205, 594), (212, 590.8), (220, 588.4), (230, 586.8), (240, 585.3), (250, 583.8),
            (260, 582.3), (280, 579.6), (300, 578.0), (320, 576.9), (340, 576.0), (360, 575.0), (380, 574.2),
            (390, 573.9), (400, 573.7), (410, 573.6), (420, 573.6), (430, 573.6), (CX, 573.6)]
-HOOD_LIFT, HOOD_LIFT_W = 8.6, 160.0
+HOOD_LIFT = 8.6
 
 
 def hood_y(x):
     """The (lifted) hood line's y at px x, on the left half."""
-    u = min(1.0, abs(x - CX) / HOOD_LIFT_W)
-    return interp(HOOD_PX, x) - HOOD_LIFT * (1 - u * u) ** 2
+    u = max(0.0, min(1.0, (x - HOOD_PX[0][0]) / (CX - HOOD_PX[0][0])))
+    return interp(HOOD_PX, x) - HOOD_LIFT * (1 - (1 - u) ** 2)
 
 
 HOOD = [(x, hood_y(x)) for x, _ in HOOD_PX]
