@@ -185,6 +185,17 @@ ran down the tyres at the lower corners: the bumper's side runs in from the tyre
 mangles a clipped piece with many nearly collinear points (its corner bevels go random): use it
 only on simple convex cells. A chrome divider ending exactly on the strip's edge left a
 self-intersecting vertex (`BRepAlgoAPI_Check`): end such pieces inside the part they meet.
+`cars/toyota_camry_2006/car.py` is the eleventh (silver Camry XV30 facelift, 895x1120 photo
+`reference/toyota_camry_2006_front.png`, 0.091 mm per px). The owner sent their own Inventor model of
+the 2010 Camry (XV40, `reference/Toyota_Camry2010.stp`, no colours in the file; part names chrom,
+chrom 2, logo, spodok, vrch) as the base: its construction was kept (chrome grille surround 3.6,
+see-through headlight eyes, chrome fog lamps and intake bars) and every shape traced from the 2006
+photo. New: chrome rings round the see-through eyes with orange amber inlays, a blank Toyota badge
+(3.3 mm oval drawn at its true height) with the grille bars cut round it. Lessons: step voids that
+run past the side carve the keyring tab (a void cuts every earlier layer): `tab_restore` puts the
+tab and fillets back outside the finished silhouette as the last layer. A bar partly under a badge
+leaves a sliver of chrome: run it tangent to the badge or right through it. An inward offset of a
+lamp with a sharp corner (the fog lens) was an invalid solid: clean it with `tidy`.
 
 ## House style
 
