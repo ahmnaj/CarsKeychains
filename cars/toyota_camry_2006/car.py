@@ -12,6 +12,9 @@ lower intake (two chrome bars, posts set back), the fog lamps (rounded trapezoid
 Following the house rules (not the 2010 model) the logo is a blank badge, the tab is level with the
 body (3.4), black parts are raised and the bars stand on the backing.
 
+The headlight rings and fog lamp lenses are chrome but separate parts (`headlight_chrome`,
+`fog_chrome`) from the grille and intake chrome, so each can get its own filament.
+
 Painted parts are silver: hood, fenders and the bumper face 3.4; the fender's side, the bumper
 shelf under the headlights and grille, and the pocket round each fog lamp 3.2. Grooves 0.40 mm:
 hood-fender lines, the fender-bumper seams at the headlights' outer corners, the hood's front edge
@@ -858,7 +861,7 @@ def spec():
         # headlights: black housing 2.8, chrome rings 3.0 round see-through eyes, orange 3.0
         *sunk("Headlight L", 2.8, hl_l),
         *sunk("Headlight R", 2.8, hl_r),
-        *[layer("Reflector ring", "chrome", BASE_TOP, 3.0, q) for r in rings for q in both(r)],
+        *[layer("Reflector ring", "headlight_chrome", BASE_TOP, 3.0, q) for r in rings for q in both(r)],
         *[layer("Amber", "orange", BASE_TOP, 3.0, q) for a in amber for q in both(a)],
         *[layer("Headlight eye", "void", 0, 4.0, q) for e in eyes for q in both(e)],
         # grille: black floor 2.0, chrome bars 3.2, blank badge 2.9, chrome surround 3.6
@@ -873,11 +876,14 @@ def spec():
         # fog lamps: black bezel 2.8 round a chrome lens (3.0) with the projector as a black dot
         *sunk("Fog lamp L", 2.8, fog_l),
         *sunk("Fog lamp R", 2.8, fog_r),
-        *[layer("Fog lamp lens", "chrome", BASE_TOP, 3.0, mm(f), holes=[mm(d)])
+        *[layer("Fog lamp lens", "fog_chrome", BASE_TOP, 3.0, mm(f), holes=[mm(d)])
           for f, d in zip(fog_lens, fog_dot)],
     ]
     colors = {"black": [0.02, 0.02, 0.02], "body_silver": [0.6, 0.6, 0.6],
-              "chrome": [0.957, 0.957, 0.957], "orange": [0.867, 0.486, 0.059]}
+              "chrome": [0.957, 0.957, 0.957], "orange": [0.867, 0.486, 0.059],
+              # the headlight rings and the fog lamp lenses are chrome too, but their own parts, so
+              # the owner can give them another filament
+              "headlight_chrome": [0.957, 0.957, 0.957], "fog_chrome": [0.957, 0.957, 0.957]}
     layers = finish(layers)
     # the step voids and the fender seam's end caps run on past the side into the tab: put the tab
     # back outside the finished silhouette
