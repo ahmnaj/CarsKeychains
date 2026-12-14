@@ -14,9 +14,12 @@ Painted parts are white: hood, fenders and the bumper face 3.4. The sharp crease
 under each headlight down to the lower grille is a hard edge inside the bumper, so it is a step:
 the bumper corner outside it is 3.2, the recessed bezel round each fog lamp intake 3.0. The
 bumper's underside below its lower crease is 3.2 and the lower lip under the seam beneath it 3.0.
-The wave texture of the grille panel is engraved: each wave's shaded trough is a tapered dash
-0.2 mm deep (traced trough by trough from a local-contrast map; the panel is a mirror image about
-the centre to 0.99 correlation). Grooves 0.40 mm: the hood-fender lines (above each headlight's
+The grille panel is sculpted as overlapping ribbons, each with a rolled lip casting a shadow
+below it; the ribbons run across the panel and merge into the one below where they meet. Each
+lip's lower edge is traced column by column (the steepest fall into its shadow; the panel is a
+mirror image about the centre to 0.99 correlation) and a groove 0.2 deep hangs under it, as wide
+as the shadow is deep (0.3 to 0.4 mm, none where it is faint), narrowing where the next ribbon
+closes up, so 0.3 mm of panel always stays between them. Grooves 0.40 mm: the hood-fender lines (above each headlight's
 top corner), the fender-bumper seams from each headlight's outer bottom corner to the side, and
 the charge port cover (left side only). The blank badge is the rounded-square emblem's outline,
 black, 0.3 below the panel.
@@ -26,8 +29,11 @@ headlights (2.8) with a silver chrome inlay (3.0: the U-shaped light guide and t
 as one part, 0.3 mm of black left round it), the dark inner housing with the see-through
 projector lens and three silver LED cubes; the fog lamp intakes (2.6) with three purple light
 guides each (2.8), and the black band (2.8) that runs from each intake's foot round the lower
-grille as its frame. The lower grille: a floor (2.0) with two bars (2.8) and posts (2.4); its
-middle channel is see-through between the posts either side of the centre (0.6 mm centre post).
+grille as its frame, with a channel (2.4) along it that runs into the grille's bottom row. The
+lower grille (three rows between two bowed bars, 2.8): closed side panels (2.6) with louvre
+trays (2.2), dark openings beside them (the middle row see-through, the others pockets down to
+the backing), two posts (2.6), and the cooler core (floor 2.0) with one fin per row and dividers
+(2.4).
 Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm.
 """
 import math
@@ -619,23 +625,6 @@ def tidy(poly, eps=0.5):
     return pts
 
 
-def lens(line, w):
-    """A dash along a px polyline, w px wide in the middle and tapering to a point at both ends."""
-    n = len(line)
-    s = [0.0]
-    for a, b in zip(line, line[1:]):
-        s.append(s[-1] + math.dist(a, b))
-    left, right = [], []
-    for i, (x, y) in enumerate(line):
-        a, b = line[max(i - 1, 0)], line[min(i + 1, n - 1)]
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        m = math.hypot(dx, dy) or 1.0
-        h = w / 2 * max(0.0, math.sin(math.pi * s[i] / s[-1])) ** 0.25
-        left.append((x - dy / m * h, y + dx / m * h))
-        right.append((x + dy / m * h, y - dx / m * h))
-    return left[:-1] + [line[-1]] + right[::-1][1:-1] + [line[0]]
-
-
 def capped(line, w):
     """A stroke along a px polyline, w px wide, with round ends."""
     n = len(line)
@@ -657,6 +646,98 @@ def bar_band(line, w):
     """A bar w px tall along a near-horizontal px line, from its left end to the mirrored right end."""
     full = line + flip(line)[1:]
     return stroke(smooth_line(full), w)
+
+
+def wave_line(line, step=1.5):
+    """A wave (x, y, shadow) polyline resampled every step px, ordered left to right."""
+    if line[0][0] > line[-1][0]:
+        line = line[::-1]
+    out = [line[0]]
+    for a, b in zip(line, line[1:]):
+        n = max(1, round(math.dist(a[:2], b[:2]) / step))
+        out += [tuple(a[j] + (b[j] - a[j]) * k / n for j in range(3)) for k in range(1, n + 1)]
+    return out
+
+
+def ray_hit(p, n, lines, own, reach):
+    """Distance along n from p to the first other line it crosses (reach if none)."""
+    best = reach
+    for k, ln in enumerate(lines):
+        if k == own or min(q[1] for q in ln) > p[1] + reach or max(q[1] for q in ln) < p[1] - reach:
+            continue
+        for a, b in zip(ln, ln[1:]):
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            den = n[0] * ey - n[1] * ex
+            if abs(den) < 1e-12:
+                continue
+            qx, qy = a[0] - p[0], a[1] - p[1]
+            t = (qx * ey - qy * ex) / den
+            u = (qx * n[1] - qy * n[0]) / den
+            if 0 < t < best and 0 <= u <= 1:
+                best = t
+    return best
+
+
+def wave_grooves(waves, badge):
+    """One groove polygon under each wave line: as wide as its shadow is deep (0.3 to 0.4 mm, none
+    where it is faint), narrower where the next line below closes up (keeping WAVE_RIDGE of panel),
+    tapering at its free ends and stopping square at the badge's surround."""
+    lines = [[(p[0], p[1]) for p in w] for w in waves]
+    bring = badge + badge[:1]
+    def badge_dist(p):
+        return min(seg_dist(p, a, b) for a, b in zip(bring, bring[1:]))
+    def extended(ln):                # each line carried on along its end tangents, so a groove
+        a, b = ln[1], ln[0]          # beside another line's end narrows before it, not at it
+        c, d = ln[-2], ln[-1]
+        ua = (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)
+        ud = (d[0] - c[0]) / math.dist(c, d), (d[1] - c[1]) / math.dist(c, d)
+        return [(b[0] + ua[0] * WAVE_EXT, b[1] + ua[1] * WAVE_EXT)] + ln + \
+            [(d[0] + ud[0] * WAVE_EXT, d[1] + ud[1] * WAVE_EXT)]
+    others = [extended(ln) for ln in lines]
+    out = []
+    for k, (ln, wv) in enumerate(zip(lines, waves)):
+        far = [badge_dist(p) >= WAVE_BADGE + WAVE_W for p in ln]
+        ns, ws = [], []
+        for i, p in enumerate(ln):
+            a, b = ln[max(i - 1, 0)], ln[min(i + 1, len(ln) - 1)]
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            m = math.hypot(dx, dy) or 1.0
+            n = (-dy / m, dx / m) if dx >= 0 else (dy / m, -dx / m)
+            shade = wv[i][2]
+            w = 0.0
+            if far[i] and shade >= WAVE_FAINT:
+                w = WAVE_W0 + (WAVE_W - WAVE_W0) * min(1.0, (shade - WAVE_FAINT) / (WAVE_DEEP - WAVE_FAINT))
+                w = min(w, ray_hit(p, n, others, k, 3 * WAVE_W) - WAVE_RIDGE)
+            ns.append(n)
+            ws.append(w)
+        i = 0
+        while i < len(ln):
+            if ws[i] < WAVE_MIN:
+                i += 1
+                continue
+            j = i
+            while j < len(ln) and ws[j] >= WAVE_MIN:
+                j += 1
+            run = list(range(i, j))
+            blunt0 = i > 0 and not far[i - 1]
+            blunt1 = j < len(ln) and not far[j]
+            s = [0.0]
+            for a, b in zip(run, run[1:]):
+                s.append(s[-1] + math.dist(ln[a], ln[b]))
+            if s[-1] >= 25:
+                top, low = [], []
+                for q, t in zip(run, s):
+                    taper = 1.0
+                    if not blunt0:
+                        taper = min(taper, t / WAVE_TAPER)
+                    if not blunt1:
+                        taper = min(taper, (s[-1] - t) / WAVE_TAPER)
+                    w = ws[q] * max(0.0, taper) ** 0.6
+                    top.append(ln[q])
+                    low.append((ln[q][0] + ns[q][0] * w, ln[q][1] + ns[q][1] * w))
+                out.append(top + low[::-1])
+            i = j
+    return out
 
 
 def tab_restore(tab, fillets, outline):
@@ -737,42 +818,29 @@ SILVER = [
     (286.8, 1062), (282.9, 1059.4), (280, 1055.9), (278.7, 1055.1), (268, 1055.2), (259.7, 1049.7), (235.3, 1044.7),
     (227, 1044.4), (221, 1042.2), (214.8, 1036),
 ]
+# the wave panel: the lower edge of each ribbon's rolled lip (the sharp top edge of its shadow),
+# tracked column by column as the steepest fall into the shadow, then smoothed. Each ribbon runs on
+# until it merges into the one below or fades; ribbons that reach the centre carry on mirrored.
+# Third value: how deep the shadow is there (fall in brightness; under 12 faint, over 30 deep).
 WAVES = [
-    [(572, 1082), (581, 1082.1), (590, 1082.4), (599, 1082.9), (608, 1083.7), (617, 1084.9), (626, 1086.2), (635, 1087.5), (641, 1088.1)],
-    [(527, 1084.3), (536, 1084.4), (545, 1084.9), (554, 1086), (563, 1087.6), (572, 1089.5), (581, 1091.6), (587, 1092.7)],
-    [(491, 1086.4), (500, 1086.9), (509, 1087.7), (518, 1089.2), (527, 1091.5), (536, 1094.3), (545, 1096.3)],
-    [(461, 1088.6), (470, 1089.1), (479, 1090.6), (488, 1093.5), (497, 1097), (506, 1099.9), (509, 1100.5)],
-    [(686, 1090.2), (695, 1090), (704, 1089.9), (713, 1089.7), (722, 1089.7), (731, 1090), (740, 1090.1), (743, 1090)],
-    [(620, 1096.6), (629, 1096.5), (638, 1096.3), (647, 1096.1), (656, 1096.1), (665, 1096.4), (674, 1097.2), (683, 1098.3), (692, 1099.7), (701, 1101.2), (710, 1102.6), (713, 1102.8)],
-    [(569, 1099.8), (578, 1099.9), (587, 1100), (596, 1100.2), (605, 1101.1), (614, 1102.6), (623, 1104.5), (632, 1106.4), (641, 1108.2), (650, 1109.7), (653, 1109.9)],
-    [(527, 1104.1), (536, 1104), (545, 1103.8), (554, 1104.1), (563, 1105.7), (572, 1108.4), (581, 1111.6), (590, 1114.5), (599, 1116.3)],
-    [(494, 1107.6), (503, 1107.6), (512, 1107.8), (521, 1109.4), (530, 1112.6), (539, 1116), (548, 1119.1), (551, 1119.7)],
-    [(470, 1110.6), (479, 1111), (488, 1112.8), (497, 1116.2), (506, 1120.3), (515, 1123.8), (518, 1124.4)],
-    [(677, 1111.9), (686, 1111.9), (695, 1111.5), (704, 1110.8), (713, 1110.3), (722, 1110.2), (731, 1110.8), (737, 1111.6)],
-    [(617, 1118.7), (626, 1118.8), (635, 1118.4), (644, 1117.8), (653, 1117.3), (662, 1117.2), (671, 1118), (680, 1119.7), (689, 1121.9), (698, 1124.1), (707, 1126.2), (716, 1127.4)],
-    [(569, 1123.3), (578, 1123.5), (587, 1123.3), (596, 1123.2), (605, 1123.6), (614, 1125), (623, 1127.4), (632, 1130.3), (641, 1132.9), (650, 1135), (656, 1135.9)],
-    [(530, 1127.3), (539, 1127.6), (548, 1127.4), (557, 1127.7), (566, 1129.4), (575, 1132.4), (584, 1135.9), (593, 1139), (599, 1140.3)],
-    [(497, 1130.9), (506, 1131.1), (515, 1131.3), (524, 1132.2), (533, 1134.9), (542, 1138.9), (551, 1142.6), (560, 1145.3)],
-    [(476, 1133.4), (485, 1133.8), (494, 1135.2), (503, 1139), (512, 1143.6), (521, 1147.6), (524, 1148.4)],
-    [(677, 1138.1), (686, 1138.1), (695, 1137.4), (704, 1136.4), (713, 1135.3), (722, 1134.7), (731, 1135.2), (737, 1136.2)],
-    [(623, 1144.2), (632, 1144.2), (641, 1143.9), (650, 1143.5), (659, 1143.3), (668, 1143.6), (677, 1144.8), (686, 1146.7), (695, 1149), (704, 1151.3), (713, 1153.2), (722, 1154.1)],
-    [(575, 1148), (584, 1148.2), (593, 1148.1), (602, 1148), (611, 1148.6), (620, 1150.3), (629, 1153.1), (638, 1156), (647, 1158.7), (656, 1161), (665, 1162.4)],
-    [(536, 1151.9), (545, 1152.2), (554, 1152.3), (563, 1152.3), (572, 1153.7), (581, 1156.7), (590, 1160.3), (599, 1163.8), (608, 1166.1)],
-    [(509, 1155.2), (518, 1155.5), (527, 1155.9), (536, 1157.8), (545, 1161.5), (554, 1165.7), (563, 1169.1), (566, 1169.8)],
-    [(488, 1158.3), (497, 1158.7), (506, 1160.9), (515, 1165.3), (524, 1170), (533, 1173.3)],
-    [(680, 1163.9), (689, 1163.9), (698, 1163.4), (707, 1162.5), (716, 1161.6), (725, 1161.3), (734, 1161.7), (740, 1163.2)],
-    [(626, 1169.5), (635, 1169.7), (644, 1169.5), (653, 1169.1), (662, 1168.9), (671, 1169.2), (680, 1170.3), (689, 1172.3), (698, 1174.8), (707, 1177.1), (716, 1179), (725, 1180.2), (734, 1180.9), (743, 1181.1), (752, 1180.4), (755, 1180.1)],
-    [(581, 1173.3), (590, 1173.4), (599, 1173.3), (608, 1173.2), (617, 1173.9), (626, 1175.7), (635, 1178.4), (644, 1181.4), (653, 1184), (662, 1186.1), (668, 1187)],
-    [(548, 1176.3), (557, 1176.5), (566, 1176.8), (575, 1177.8), (584, 1180.6), (593, 1184), (602, 1187.3), (611, 1189.6)],
-    [(521, 1179.4), (530, 1179.7), (539, 1180.7), (548, 1183.4), (557, 1187.5), (566, 1191.2), (569, 1191.9)],
-    [(683, 1188.7), (692, 1188.7), (701, 1188.4), (710, 1187.7), (719, 1187), (728, 1186.8), (737, 1187.2), (746, 1188.3), (755, 1190.1), (764, 1192), (770, 1193)],
-    [(635, 1193.8), (644, 1193.9), (653, 1193.5), (662, 1193.1), (671, 1193.4), (680, 1194.3), (689, 1195.9), (698, 1198), (707, 1200.1), (716, 1201.8), (722, 1202.6)],
-    [(593, 1196.6), (602, 1196.8), (611, 1197), (620, 1197.8), (629, 1199.3), (638, 1201.6), (647, 1204.2), (656, 1206.7), (665, 1208.3)],
-    [(557, 1200), (566, 1200.2), (575, 1200.7), (584, 1201.9), (593, 1204.6), (602, 1208), (611, 1210.5)],
-    [(749, 1204.6), (758, 1204.2), (767, 1203.4), (776, 1202.4), (785, 1201.5), (794, 1201.2), (797, 1201.2)],
-    [(695, 1211.4), (704, 1211.3), (713, 1210.6), (722, 1210.2), (731, 1210.1), (740, 1210.5), (749, 1211.5), (758, 1213), (767, 1214.7), (776, 1216), (782, 1216.6)],
-    [(641, 1215.9), (650, 1216), (659, 1216), (668, 1216), (677, 1216.2), (686, 1217), (695, 1218.5), (704, 1220.4), (713, 1222.3), (719, 1223.1)],
-    [(602, 1219.7), (611, 1219.6), (620, 1219.7), (629, 1220.4), (638, 1222.3), (647, 1224.5), (656, 1226.8), (662, 1228)],
+    [(446, 1073.6, 9), (450, 1074.5, 10), (459, 1077.9, 12), (463, 1079.7, 12), (475, 1085.9, 21), (491, 1092, 37), (501, 1095.8, 32), (509, 1099.5, 27), (513, 1101.3, 31), (517, 1102.5, 34), (521, 1102.7, 33), (529, 1102, 30), (532, 1101.8, 33), (545, 1101.6, 43), (552, 1101.7, 46), (558, 1102.3, 49), (563, 1103.3, 51), (569, 1104.9, 54), (580, 1108.6, 52), (598, 1114.7, 34), (602, 1116, 35), (606, 1117.1, 37), (609, 1117.5, 37), (613, 1117.5, 33), (620, 1116.9, 32), (624, 1116.5, 37), (637, 1115.8, 58), (650, 1115, 63), (661, 1114.8, 57), (669, 1115.3, 58), (676, 1116.4, 62), (686, 1118.4, 66), (698, 1121.3, 58), (717, 1126, 25), (720, 1126.6, 23)],
+    [(566, 1079.2, 18), (594, 1079.6, 32), (604, 1080.2, 33), (634, 1084.7, 26), (654, 1087.6, 20)],
+    [(522, 1083.4, 19), (533, 1082.4, 21), (544, 1082.5, 27), (550, 1082.8, 30), (559, 1084.3, 32), (571, 1086.8, 30), (583, 1089.7, 24), (588, 1090.5, 22)],
+    [(486, 1084.7, 12), (494, 1084.5, 17), (506, 1084.8, 31), (514, 1085.5, 36), (520, 1087, 37), (534, 1091.3, 36), (547, 1095.2, 23), (550, 1095.9, 22)],
+    [(674, 1088.7, 18), (685, 1087.8, 22), (709, 1086.9, 25), (726, 1086.3, 21), (742, 1086.6, 20)],
+    [(452, 1091.9, 9), (457, 1093.3, 11), (469, 1098.3, 16), (475, 1101.5, 16), (484, 1107.5, 22), (489, 1110.3, 25), (502, 1115.8, 39), (511, 1119.8, 37), (518, 1123, 32), (521, 1124.2, 33), (524, 1125, 34), (529, 1125.5, 35), (537, 1125.4, 43), (546, 1125.3, 53), (554, 1125.2, 54), (559, 1125.6, 54), (563, 1126.3, 54), (568, 1127.5, 54), (574, 1129.4, 55), (587, 1134.2, 50), (601, 1139.5, 36), (606, 1141.4, 41), (609, 1142.4, 45), (612, 1142.9, 46), (617, 1143, 41), (624, 1142.4, 36), (629, 1141.9, 42), (641, 1141.4, 56), (652, 1141, 59), (661, 1141, 58), (669, 1141.4, 56), (676, 1142.3, 55), (684, 1143.7, 57), (692, 1145.5, 59), (705, 1148.8, 53), (708, 1149.6, 49), (725, 1152.7, 23), (730, 1153.6, 21)],
+    [(614, 1095.5, 22), (622, 1094.4, 25), (627, 1094.1, 30), (642, 1093.7, 36), (651, 1093.5, 36), (665, 1093.8, 41), (674, 1094.5, 41), (684, 1095.9, 40), (701, 1098.8, 30), (718, 1101.7, 19)],
+    [(562, 1098.5, 27), (572, 1097.7, 35), (575, 1097.6, 39), (587, 1097.7, 44), (595, 1097.7, 45), (603, 1098.2, 46), (611, 1099.5, 46), (636, 1104.6, 46), (646, 1106.7, 34), (655, 1108.9, 26), (658, 1109.4, 26)],
+    [(484, 1106.1, 23), (497, 1105.4, 28), (505, 1105.3, 37), (511, 1105.4, 40), (516, 1105.9, 42), (521, 1107, 43), (528, 1109.2, 49), (538, 1112.9, 53), (544, 1115.1, 47), (553, 1118.7, 32), (556, 1119.9, 32), (560, 1121.1, 35), (566, 1121.6, 36), (574, 1121.2, 42), (577, 1121, 47), (586, 1120.9, 54), (596, 1120.8, 52), (603, 1121, 53), (609, 1121.6, 54), (621, 1124.2, 63), (632, 1127.5, 63), (643, 1130.7, 50), (659, 1135, 30), (662, 1135.9, 30), (667, 1136.9, 33), (673, 1136.9, 31), (682, 1135.8, 34), (695, 1134.8, 49), (711, 1132.9, 55), (719, 1132.4, 52), (728, 1132.3, 51), (734, 1132.8, 45), (742, 1133.4, 24)],
+    [(674, 1110.4, 22), (684, 1109.4, 31), (698, 1108.7, 49), (711, 1108, 51), (716, 1107.8, 48), (726, 1107.8, 44), (734, 1108.4, 37), (742, 1109, 19)],
+    [(464, 1115.3, 10), (468, 1116.3, 12), (472, 1118, 15), (478, 1121, 17), (487, 1126, 19), (492, 1128, 24), (497, 1128.8, 28), (509, 1128.8, 36), (517, 1129.1, 36), (522, 1129.6, 35), (526, 1130.4, 37), (531, 1131.8, 42), (537, 1133.9, 49), (546, 1137.8, 50), (560, 1143.7, 37), (562, 1144.6, 37), (568, 1146.2, 39), (572, 1146.4, 38), (581, 1146, 40), (584, 1145.8, 43), (598, 1145.6, 51), (607, 1145.7, 52), (613, 1146.3, 53), (617, 1147, 53), (622, 1148.3, 57), (633, 1151.6, 63), (647, 1155.9, 54), (650, 1156.8, 50), (662, 1160.2, 36), (665, 1161.1, 36), (669, 1162, 38), (673, 1162.5, 38), (679, 1162.4, 36), (687, 1161.7, 40), (701, 1160.4, 57), (709, 1159.7, 60), (719, 1159.1, 58), (731, 1159.1, 54), (739, 1159.8, 46), (744, 1160.2, 38)],
+    [(496, 1134.2, 19), (502, 1136.1, 24), (513, 1141.3, 36), (524, 1146.6, 29), (530, 1148.9, 31), (533, 1149.6, 33), (536, 1149.9, 35), (555, 1150, 42), (562, 1150, 39), (570, 1150.9, 42), (575, 1152.2, 46), (582, 1154.4, 52), (591, 1157.9, 53), (607, 1164.2, 36), (609, 1165, 36), (613, 1166.3, 39), (617, 1167.2, 42), (624, 1167.7, 40), (632, 1167.4, 40), (644, 1167, 53), (656, 1166.6, 49), (666, 1166.6, 46), (673, 1167, 47), (679, 1167.8, 48), (686, 1169.1, 52), (701, 1172.9, 55), (711, 1175.4, 46), (722, 1177.5, 36), (726, 1178.3, 35), (731, 1178.9, 36), (736, 1179.1, 34), (750, 1178.5, 17)],
+    [(476, 1140.8, 9), (479, 1141.6, 10), (482, 1142.8, 11), (495, 1150.1, 13), (500, 1152.2, 14), (506, 1153.1, 15), (524, 1153.3, 22), (532, 1154.4, 24), (537, 1155.9, 27), (543, 1158.1, 34), (556, 1163.8, 39), (567, 1168.6, 32), (574, 1170.8, 34), (580, 1171.2, 35), (597, 1170.7, 42), (607, 1170.7, 38), (617, 1171.5, 34), (623, 1172.7, 36), (631, 1174.7, 44), (643, 1178.3, 51), (656, 1182.1, 42), (664, 1184.5, 35), (669, 1185.7, 35), (674, 1186.5, 36), (678, 1186.8, 36), (683, 1186.8, 34), (694, 1186.1, 38), (707, 1185.4, 45), (718, 1184.7, 40), (734, 1184.9, 31), (742, 1185.5, 28), (749, 1186.4, 27), (756, 1187.8, 23), (769, 1190.9, 14), (774, 1191.6, 11)],
+    [(504, 1158.6, 11), (507, 1159.3, 11), (511, 1160.8, 13), (526, 1168.1, 19), (530, 1170, 19), (538, 1173.1, 19), (544, 1174, 18), (567, 1174.5, 22), (571, 1174.8, 24), (575, 1175.5, 25), (583, 1177.8, 28), (598, 1183, 36), (614, 1188.6, 26), (620, 1190.3, 26), (625, 1191.2, 27), (629, 1191.6, 27), (635, 1191.6, 27), (657, 1190.9, 32), (662, 1190.8, 31), (669, 1191, 29), (676, 1191.6, 29), (690, 1193.8, 30), (709, 1197.8, 31), (727, 1201.6, 23), (737, 1202.9, 24), (747, 1202.6, 25), (767, 1200.8, 30), (784, 1199.2, 25), (798, 1198.8, 24)],
+    [(490, 1167.7, 8), (493, 1168.4, 8), (495, 1169.2, 8), (505, 1174.5, 7), (510, 1176.4, 8), (515, 1177, 9), (525, 1177.1, 11), (534, 1177.5, 11), (539, 1178.2, 13), (543, 1179.2, 15), (553, 1183, 19), (569, 1189.9, 18), (575, 1192.5, 17), (578, 1193.6, 17), (581, 1194.2, 17), (585, 1194.6, 17), (597, 1194.3, 19), (608, 1194.5, 20), (616, 1195, 20), (623, 1195.9, 19), (629, 1196.9, 21), (635, 1198.3, 24), (657, 1204.2, 22), (669, 1207.4, 21), (675, 1208.7, 22), (680, 1209.3, 23), (684, 1209.6, 23), (689, 1209.5, 21), (723, 1207.7, 26), (737, 1207.9, 25), (744, 1208.5, 24), (753, 1209.7, 25), (787, 1215.4, 18), (793, 1216.1, 19), (798, 1216.3, 20)],
+    [(518, 1185.6, 8), (524, 1187.3, 9), (540, 1195.1, 9), (545, 1196.9, 11), (551, 1197.7, 11), (575, 1198.3, 15), (583, 1199.3, 16), (593, 1202, 17), (609, 1207.7, 17), (619, 1210.9, 16), (624, 1212.3, 16), (629, 1213.1, 17), (638, 1213.6, 17), (670, 1213.6, 18), (681, 1214.1, 18), (694, 1216.1, 17), (728, 1222.7, 15), (740, 1224, 16), (751, 1223.9, 14), (781, 1221.3, 15), (790, 1220.8, 13), (798, 1220.7, 13)],
+    [(532, 1201.1, 7), (542, 1201.5, 8), (549, 1202.9, 9), (560, 1206.6, 12), (580, 1214.5, 8), (587, 1216.5, 8), (591, 1217.1, 9), (595, 1217.3, 9), (619, 1217.2, 11), (628, 1217.8, 10), (636, 1219.4, 10), (669, 1227.3, 11), (680, 1229.4, 10), (685, 1229.9, 10), (691, 1230.1, 9), (720, 1228.8, 11), (741, 1229, 9), (748, 1229.6, 9), (759, 1231.1, 10), (788, 1235.9, 8), (798, 1236.5, 9)],
+    [(590, 1223.1, 6), (593, 1223.5, 7), (597, 1224.4, 7), (624, 1232.5, 7), (633, 1234.4, 8), (641, 1234.9, 7), (668, 1234.5, 8), (685, 1235.3, 8), (696, 1236.6, 8), (730, 1242.6, 7), (740, 1243.9, 8), (748, 1244, 8), (784, 1241.3, 8), (798, 1240.7, 9)],
 ]
 # projector lens (see-through) and the three LED cubes (silver), each kept 0.3 mm off the chrome
 # and the housing's edge
@@ -827,7 +895,14 @@ GUIDES = [[(190.3, 1234), (191.9, 1240), (194.3, 1246), (196.8, 1252), (197.9, 1
            (227.2, 1306), (223.5, 1312), (220.1, 1318), (217, 1324), (213.8, 1330), (210.6, 1336),
            (207.8, 1342), (205, 1348), (203.2, 1354), (201.7, 1360)]]
 GUIDE_W = 0.30 / S
-WAVE_W = 0.45 / S                # grille panel wave dashes, widest point
+WAVE_W = 0.40 / S                # wave grooves: widest (deep shadow)
+WAVE_W0 = 0.30 / S               # narrowest full width (faint shadow)
+WAVE_FAINT, WAVE_DEEP = 12, 30   # shadow depth (see WAVES) for no groove and for the widest
+WAVE_MIN = 0.12 / S              # narrower than this the groove pinches out
+WAVE_TAPER = 0.8 / S             # free ends taper over this length
+WAVE_BADGE = 0.40 / S            # waves stop this far from the badge recess (its surround)
+WAVE_RIDGE = 0.34 / S            # panel left between a groove and the next line below (0.3 and a margin)
+WAVE_EXT = 0.6 / S               # line ends carried on this far when looking for the next line
 
 # the black band from the intake's foot round the lower grille (its frame): upper and lower edge
 # (iso-contour), from its left end (1.5 px into the intake) to the centre
@@ -838,17 +913,45 @@ BAND = [(CX, 1396), (560, 1396), (509, 1396), (494, 1396.8), (478, 1399.7), (458
         (264, 1455.7), (280, 1460.7), (300, 1467.3), (355, 1481.3), (373, 1484.5), (385, 1486.5),
         (404, 1489.5), (421, 1491.5), (434, 1492.5), (449, 1493.5), (469, 1494.5), (500, 1496),
         (560, 1497.5), (620, 1499), (680, 1500), (740, 1500.5), (CX, 1501)]
-# the lower grille's opening inside it (0.3 mm of frame along the top and bottom; on the left it
-# narrows to a point where the band's inner channel begins)
+# the lower grille's opening inside it: 0.3 mm of frame along the top and bottom; on the left the
+# rows above the bottom bar end where they are still 0.45 mm tall (the frame closes the tip, under
+# the bar), the bottom row runs on to the frame's tip, and under the side panels its edge is the bottom row's louvre step
+# (darkest pixel per column), below which the frame carries on
 OPENING = [(CX, 1403.5), (500, 1404), (480, 1407.5), (460, 1414), (440, 1422), (420, 1432), (400, 1441),
-           (385, 1447), (372, 1452), (378, 1462), (390, 1471), (410, 1479), (440, 1485), (470, 1488),
-           (500, 1489), (560, 1490.5), (600, 1491.5), (680, 1492.5), (CX, 1493)]
-# two bars across it (centre rows, 0.3 mm on the car, printed 0.35) and the posts (x), the two
-# close posts at x 545 and 555 drawn as one 0.5 mm post, the centre post 0.6 mm (see-through slots
-# either side of it)
-G_BARS = [[(380, 1431), (CX, 1431)], [(370, 1462.5), (CX, 1462.5)]]
+           (397.5, 1442.3), (396.5, 1453.5), (376, 1455.2), (374, 1462), (380, 1471.5), (392, 1476.6), (404, 1478.3),
+           (416, 1479.6), (428, 1480.7), (440, 1481.4), (452, 1482), (464, 1482.3), (476, 1482.4),
+           (490, 1482.6), (494, 1484), (497, 1488.5), (500, 1489), (560, 1490.5), (600, 1491.5),
+           (680, 1492.5), (CX, 1493)]
+# the two bars across it (bright centre per column; they bow down towards the middle; 0.28 mm on
+# the car, printed 0.35)
+G_BARS = [[(420, 1428.3), (446, 1428.2), (470, 1427.8), (490, 1427.6), (510, 1427.7), (530, 1427.9),
+           (546, 1428), (562, 1428.4), (574, 1428.8), (586, 1429.4), (598, 1430), (614, 1430.3),
+           (630, 1430.8), (650, 1431.1), (670, 1431.4), (694, 1431.6), (718, 1431.8), (746, 1432),
+           (CX, 1432)],
+          [(376, 1454.7), (386, 1455.8), (402, 1456.2), (418, 1457), (434, 1457.9), (450, 1458.3),
+           (470, 1459.1), (498, 1459.4), (526, 1460.1), (546, 1460.3), (566, 1461.1), (586, 1462),
+           (606, 1462.6), (626, 1463.4), (646, 1464.1), (674, 1464.4), (702, 1464.7), (730, 1465),
+           (758, 1465.1), (CX, 1465.1)]]
 G_BAR_W = 0.35 / S
-G_POSTS = [(498.5, 0.35 / S), (550.0, 0.50 / S), (647.0, 0.35 / S)]
+# behind the bars, from the side: closed side panels whose rows are louvred (a tray above a step
+# line, the upper row a tray all the way), ending in a wall at x 490 to 499; dark openings (x 499 to
+# 537); two posts (x 541 and 555.5, 0.28 mm on the car, printed 0.35 with 0.3 between them); then
+# the cooler core, its fins (about 0.28 mm apart) drawn as one 0.35 mm fin per row, and thin
+# dividers at x 648 and on the centre line
+SIDE_END = 499.0                    # side panel ends (its wall from SIDE_WALL)
+SIDE_WALL = 490.5
+ROW2_STEP = [(400, 1446.6), (416, 1447), (428, 1447.6), (440, 1448), (452, 1448.3), (470, 1448.4),
+             (488, 1448.1), (SIDE_WALL, 1448.1)]
+G_POSTS = [541.0, 555.5]
+G_DIVIDERS = [648.0, CX]
+CORE_X = G_POSTS[1] + 0.35 / S / 2       # the core starts at the second post's right edge
+# the black band's channel: the facet between its two fine dark lines (darkest pixel per column,
+# fitted), from near the fog lamp intake into the bottom row of the grille, where its lower line is
+# the louvre step
+CHANNEL_TOP = [(226, 1417.8), (240, 1422.2), (260, 1428.5), (280, 1434.6), (300, 1440.6), (320, 1446.2),
+               (340, 1451.3), (360, 1455.9), (380, 1459.8), (398, 1462.6)]
+CHANNEL_BOT = [(226, 1431.7), (240, 1436.6), (260, 1443.2), (280, 1449.3), (300, 1454.8), (320, 1460),
+               (340, 1464.8), (360, 1469.3), (380, 1473.7), (398, 1477.5)]
 
 # blank badge: the rounded-square emblem's seam (darkest pixel along rays from its centre)
 BADGE = [(CX, 1087), (787, 1087.3), (775, 1088.3), (764.4, 1091.5), (756.1, 1096.3), (751, 1104.4),
@@ -914,43 +1017,18 @@ def spec():
     tangents = vertex_tangents(px_polys)
     sm = lambda p: smooth_path(p, tangents)
 
-    # --- grille panel waves: tapered dashes 0.45 mm wide in the middle, engraved 0.2 deep ---------
-    # where two waves' dashes overlap (the pattern is staggered) the shorter one is cut back, so 0.3
-    # mm of panel stays between them
-    lines = []
+    # --- grille panel waves: a groove 0.2 deep under each ribbon's lip (its shadow), as wide as
+    # 0.4 mm where the next ribbon below leaves room for it and 0.3 mm of panel, narrowing where the
+    # ribbons close up; free ends taper, ends at the badge's surround stop square
+    badge_px = sym(BADGE)
+    waves = []
     for w in WAVES:
-        if w[-1][0] >= CX - 1.5:             # runs to the centre: one dash across with its mirror
-            lines.append(w[:-1] + [(CX, w[-1][1])] + flip(w)[1:])
+        mirror = [(2 * CX - x, y, v) for x, y, v in w[::-1]]
+        if w[-1][0] >= CX - 1.5:             # runs to the centre: one ribbon across with its mirror
+            waves.append(wave_line(w[:-1] + [(CX, *w[-1][1:])] + mirror[1:]))
         else:
-            lines += [list(w), flip(w)[::-1]]
-    def dist(p, line, closed=False):
-        pts = line + line[:1] if closed else line
-        return min(seg_dist(p, a, b) for a, b in zip(pts, pts[1:]))
-    def half(line):                          # the lens's half-width at each point (as in lens())
-        s = [0.0]
-        for a, b in zip(line, line[1:]):
-            s.append(s[-1] + math.dist(a, b))
-        return [WAVE_W / 2 * max(0.0, math.sin(math.pi * t / s[-1])) ** 0.25 for t in s]
-    def length(line):
-        return sum(math.dist(a, b) for a, b in zip(line, line[1:]))
-    kept, outlines = [], []
-    for ln in sorted(lines, key=lambda l: -length(l)):
-        ln = smooth_line(ln)
-        while len(ln) > 2 and length(ln) >= 40:      # shorten until the whole dash keeps MIN_W clear
-            h = half(ln)
-            bad = [i for i, p in enumerate(ln)
-                   if any(dist(p, o, True) - h[i] < MIN_W or dist(p, k) < WAVE_W
-                          for k, o in zip(kept, outlines))]
-            if not bad:
-                break
-            if bad[0] < len(ln) / 2:
-                ln = ln[1:]
-            if bad[-1] >= len(ln) / 2 and len(ln) > 2:
-                ln = ln[:-1]
-        if length(ln) >= 40:
-            kept.append(ln)
-            outlines.append(lens(ln, WAVE_W))
-    waves = outlines
+            waves += [wave_line(w), wave_line(mirror)]
+    waves = wave_grooves(waves, badge_px)
 
     # --- headlights ---------------------------------------------------------------------------------
     eye = circ(*EYE, n=64)
@@ -958,17 +1036,50 @@ def spec():
 
     # --- fog lamps and lower grille -----------------------------------------------------------------
     guides = [capped(smooth_line(g), GUIDE_W) for g in GUIDES]
-    o_clip = hull(offset(sm(opening), -1.5))        # bars and posts run 1.5 px under the frame
+    o_clip = hull(offset(sm(opening), -1.5))        # bars, posts and fins run 1.5 px under the frame
     g_bars = [clip_convex(bar_band(b, G_BAR_W), o_clip) for b in G_BARS]
-    posts = [box(x - w / 2, 1390, x + w / 2, 1505, 0.01) for x, w in G_POSTS]
-    posts += [flip(p) for p in posts]
-    posts.append(box(CX - FIN_W / 2, 1390, CX + FIN_W / 2, 1505, 0.01))
-    g_posts = [clip_convex(p, o_clip) for p in posts]
-    # see-through: the middle channel between the posts either side of the centre
-    y0, y1 = G_BARS[0][0][1] + G_BAR_W / 2, G_BARS[1][0][1] - G_BAR_W / 2
-    x0, x1 = G_POSTS[2][0] + G_POSTS[2][1] / 2, CX - FIN_W / 2
-    slots = [box(x0, y0, x1, y1, 1.0)]
-    slots.append(flip(slots[0]))
+    bar_y = lambda k, x: interp(G_BARS[k], x)
+    half = G_BAR_W / 2
+    # side panels and their trays (rectangles that run on under the frame: it is put back after)
+    side = box(330, 1390, SIDE_END + 1.5, 1500, 0.01)
+    top_y = bar_y(0, 470)
+    trays = [box(330, 1390, SIDE_WALL, top_y, 3.0),                              # upper row
+             box(330, top_y, SIDE_WALL, ROW2_STEP[-1][1], 3.0)]                  # middle row
+    row3 = [(x, y) for x, y in G_BARS[1] if x <= 470] + [(SIDE_WALL, bar_y(1, SIDE_WALL))]
+    trays.append(row3 + [(SIDE_WALL, 1486), (380, 1486)])                      # bottom row: frame cuts it
+    # the middle row's tray stops on its step line, the corner into the wall rounded (3 px)
+    y2 = ROW2_STEP[-1][1]
+    corner = [(SIDE_WALL - 3 + 3 * math.sin(math.radians(a)), y2 - 3 + 3 * math.cos(math.radians(a)))
+              for a in range(90, -1, -15)]
+    trays[1] = [(330, top_y), (SIDE_WALL, top_y)] + corner + ROW2_STEP[::-1][2:] + \
+        [(330, ROW2_STEP[0][1])]
+    # dark openings between the side panels and the posts: the middle row see-through, the upper and
+    # lower rows pockets down to the backing
+    x0, x1 = SIDE_END, G_POSTS[0] - half + 1.5
+    holes_open = [box(x0, 1390, x1, bar_y(0, x0) - 0.5, 0.01),
+                  box(x0, bar_y(0, x0), x1, bar_y(1, x0), 0.01),
+                  box(x0, bar_y(1, x0) + 0.5, x1, 1500, 0.01)]
+    side = clip_convex(side, o_clip)
+    trays = [clip_convex(t, o_clip) for t in trays]
+    holes_open = [clip_convex(h, o_clip) for h in holes_open]
+    posts = [box(x - half, 1390, x + half, 1505, 0.01) for x in G_POSTS]
+    posts += [flip(q) for q in posts]
+    posts = [clip_convex(q, o_clip) for q in posts]
+    dividers = [box(x - half, 1390, x + half, 1505, 0.01) for x in G_DIVIDERS]
+    dividers += [flip(q) for q in dividers[:-1]]
+    dividers = [clip_convex(q, o_clip) for q in dividers]
+    # one fin per row in the core, half-way between the frame and the bars
+    xs = [CORE_X - 1.5] + [x for x, _ in G_BARS[0] if CORE_X < x < CX] + [CX]
+    o_top = lambda x: interp(OPENING[:8][::-1], x) if x <= 500 else interp([(500, 1404), (CX, 1403.5)], x)
+    o_bot = lambda x: interp([(500, 1489), (560, 1490.5), (600, 1491.5), (680, 1492.5), (CX, 1493)], x)
+    fin_lines = [[(x, (o_top(x) + bar_y(0, x) - half) / 2) for x in xs],
+                 [(x, (bar_y(0, x) + bar_y(1, x)) / 2) for x in xs],
+                 [(x, (bar_y(1, x) + half + o_bot(x)) / 2) for x in xs]]
+    fins = [clip_convex(bar_band(f, G_BAR_W), o_clip) for f in fin_lines]
+    y0, y1 = CHANNEL_TOP[0][1], CHANNEL_BOT[0][1]               # round end near the intake
+    cap = [(CHANNEL_TOP[0][0] - (y1 - y0) / 2 * math.sin(math.radians(a)),
+            (y0 + y1) / 2 - (y1 - y0) / 2 * math.cos(math.radians(a))) for a in range(30, 151, 30)]
+    channel_l, channel_r = pair(CHANNEL_TOP[::-1] + cap + CHANNEL_BOT)
 
     # --- panel lines: a black floor plus a void above it, so the body is cut clean through --------
     grooves, gaps, caps = [], [], []
@@ -1025,9 +1136,19 @@ def spec():
         *[layer("Light guide", "purple", BASE_TOP, 2.8, q) for g in guides for q in both(g)],
         *sunk("Lower band", 2.8, band),
         *sunk("Lower grille", 2.0, opening),
-        *[layer("Grille post", "black", BASE_TOP, 2.4, mm(p)) for p in g_posts],
+        # side panels 2.6, their louvre trays 2.2; dark openings (middle row see-through); then the
+        # frame is put back round the opening, its channel cut 2.4, and the posts 2.6, core fins and
+        # dividers 2.4 and bars 2.8 go in
+        *[layer("Grille side", "black", BASE_TOP, 2.6, q) for q in both(side)],
+        *[layer("Grille tray", "void", 2.2, 4.0, q) for t in trays for q in both(t)],
+        *[layer("Grille pocket", "void", BASE_TOP, 4.0, q) for h in holes_open[::2] for q in both(h)],
+        *[layer("Grille opening", "void", 0, 4.0, q) for q in both(holes_open[1])],
+        layer("Lower frame", "black", 0, 2.8, band, holes=[opening]),
+        *[layer("Band channel", "void", 2.4, 4.0, q) for q in (channel_l, channel_r)],
+        *[layer("Grille post", "black", BASE_TOP, 2.6, mm(q)) for q in posts],
+        *[layer("Grille fin", "black", BASE_TOP, 2.4, mm(q)) for q in fins],
+        *[layer("Grille divider", "black", BASE_TOP, 2.4, mm(q)) for q in dividers],
         *[layer("Grille bar", "black", BASE_TOP, 2.8, mm(b)) for b in g_bars],
-        *[layer("Grille slot", "void", 0, 4.0, mm(s)) for s in slots],
         # blank badge 0.3 below the panel
         *sunk("Badge", 3.1, badge),
     ]

@@ -26,6 +26,9 @@ pip install -r requirements.txt   # CadQuery; takes ~10 min on a fresh cloud mac
 - `tools/thin_view.py <car.py> <png> [min_mm]` – finds every detail under 0.3 mm in the finished
   top surface (ribs, slats, rims, walls between inlays and holes, gaps, steps) and lists it in photo
   px. Run it before every hand-over (see Printable widths).
+- `tools/relief.py <out_dir> <png> [x0 y0 x1 y1 [res]]` – shaded relief of the built STLs (mm box),
+  black drawn in greys by height: shows engraved textures and grille steps close to how the
+  slicer shows them. Save the full face as `out/relief.png` for the hand-over.
 - `cars/<car>/` – one folder per car: `spec.json` or `car.py`, plus `out/`.
 
 ## Spec format
@@ -200,13 +203,29 @@ lamp with a sharp corner (the fog lens) was an invalid solid: clean it with `tid
 `cars/white_ev_wave_grille/car.py` is the twelfth (white EV with a sculpted wave grille panel, model
 not identified, 1598x2000 photo `reference/white_ev_wave_grille_front.jpg`, 0.046 mm per px): black
 hood strip, headlights with a silver chrome inset and LED cubes, purple light guides in the fog lamp
-intakes, a slatted lower grille see-through only in its middle channel, a charge port cover ring on the
-left only. New: the wave panel's troughs (tracked as centre lines) engraved 0.2 deep as tapered dashes
-(`lens`). The real troughs lie 0.4 to 0.6 mm apart, too close for a 0.45 mm dash and 0.3 mm of panel,
-so dashes are taken longest first and each new one is shortened, point by point along its tapered
-width, until it keeps 0.3 mm from every kept dash (33 dashes; checking only the dash ends left
-wedges). Note `thin_view` lists only areas longer than 0.6 mm. The hard edge from the lamp down the
-bumper is a 0.2 step (a hard edge inside one part), not a groove.
+intakes, a charge port cover ring on the left only. The hard edge from the lamp down the bumper is a
+0.2 step (a hard edge inside one part), not a groove.
+Owner's review of it (from slicer screenshots): the first version drew the wave panel as short
+symmetric dashes along the shadow troughs, thinned out to keep 0.3 mm apart, and the lower grille
+as a floor with straight bars and a few posts; the owner called both inaccurate. Study a texture
+at 8x to 10x, brightened, before choosing how to draw it:
+- The panel is overlapping ribbons, each with a rolled lip and a shadow under it, running across the
+  panel and merging into the one below. Each lip's lower edge is tracked per column as the
+  steepest fall into its shadow (`WAVES`, with the shadow's depth as a third value), and a groove
+  0.2 deep hangs under it (`wave_grooves`): as wide as the shadow is deep (0.3 to 0.4 mm, none
+  where faint), narrowed so 0.3 mm of panel stays above the next line (measured along the normal
+  to the lines carried on past their ends, with a margin), tapered at free ends, square where it
+  meets the badge's surround. A trough tracker finds only the deepest stretches; an edge tracker
+  that follows any dark line jumps between the lip's fine line and its shadow.
+- The lower grille has three rows between two bowed bars (measured per column, not straight):
+  closed side panels with louvre trays, dark openings (middle row see-through, the others pockets),
+  two posts where the first version had merged them, and the cooler core with one fin per row (its
+  real fins are 0.28 mm apart) and dividers. The black band round it carries a channel between two
+  fine dark lines that runs on into the bottom row. Rectangles for these may run on under the frame
+  (clipped to the opening grown 1.5 px): the frame is put back afterwards as the band with the
+  opening as a hole. `offset(poly, d)` moves inwards for positive d.
+- Look at `tools/relief.py` before the hand-over: `thin_view` lists only areas longer than 0.6 mm
+  and the height view does not show 0.2 mm engraving on the body colour.
 
 ## House style
 
