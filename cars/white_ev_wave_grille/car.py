@@ -27,12 +27,13 @@ black, 0.3 below the panel.
 Black parts: the gloss strip under the hood's front edge (3.0) from headlight to headlight; the
 headlights (2.8) with a silver chrome inlay (3.0: the U-shaped light guide and the upper lens band
 as one part, 0.3 mm of black left round it), the dark inner housing with the see-through
-projector lens and three silver LED cubes; the fog lamp intakes (2.6) with three purple light
-guides each (2.8), and the black band (2.8) that runs from each intake's foot round the lower
+projector lens and three silver LED cubes; the fog lamp intakes: a rim (2.6) round a recess (2.2)
+that runs out into the pointed arm, with three purple light guides each (2.8), chevrons pointing in
+that run together at the intake's foot; and the black band (2.8) that runs from each intake's foot round the lower
 grille as its frame, with a channel (2.4) along it that runs into the grille's bottom row. The
 lower grille (three rows between two bowed bars, 2.8): closed side panels (2.6) with louvre
-trays (2.2), dark openings beside them (the middle row see-through, the others pockets down to
-the backing), two posts (2.6), and the cooler core (floor 2.0) with one fin per row and dividers
+trays (2.2), dark openings beside them (pockets down to the backing, none see-through: the owner
+had the middle one closed), two posts (2.6), and the cooler core (floor 2.0) with one fin per row and dividers
 (2.4).
 Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm.
 """
@@ -877,24 +878,109 @@ INTAKE = [(186, 1434.6), (182, 1433.3), (179, 1431.2), (173.7, 1424), (168.7, 14
           (337, 1303.8), (320, 1305.6), (296, 1307.5), (272, 1310.3), (258, 1313.6), (247, 1318.5),
           (238, 1324.5), (230, 1333.6), (224.7, 1341), (215.7, 1356), (202.7, 1384), (199.5, 1394),
           (200.6, 1398)]
-# three purple light guides (centre lines from the brightness peaks per row; spread apart to keep
-# 0.3 mm of black between them where they converge, and the outer two end where that no longer
-# fits, a little above the real ones), 0.30 mm wide
-GUIDES = [[(190.3, 1234), (191.9, 1240), (194.3, 1246), (196.8, 1252), (197.9, 1258), (198.5, 1264),
-           (198.2, 1270), (196.9, 1276), (195.3, 1282), (193.7, 1288), (192, 1294), (190.3, 1300),
-           (188.7, 1306), (187, 1312), (185.3, 1318), (183.8, 1324), (182.2, 1330), (179.8, 1336),
-           (177.6, 1342), (175.8, 1348), (174.3, 1354), (172.8, 1360)],
-          [(204.8, 1234), (206.4, 1240), (208.8, 1246), (211.2, 1252), (213.7, 1258), (215.8, 1264),
-           (217.3, 1270), (217.7, 1276), (216.9, 1282), (214.8, 1288), (212, 1294), (209.1, 1300),
-           (206.3, 1306), (203.8, 1312), (201.3, 1318), (199, 1324), (196.7, 1330), (194.3, 1336),
-           (192.1, 1342), (190.3, 1348), (188.8, 1354), (187.2, 1360), (185.8, 1366), (184.3, 1372),
-           (183.1, 1378), (182.3, 1384), (181.8, 1390), (181.3, 1396), (181.1, 1402), (181, 1408),
-           (181, 1414)],
-          [(219.3, 1234), (220.9, 1240), (223.3, 1246), (225.7, 1252), (228.2, 1258), (232, 1264),
-           (235.7, 1270), (238.1, 1276), (238.3, 1282), (236.5, 1288), (233.7, 1294), (230.5, 1300),
-           (227.2, 1306), (223.5, 1312), (220.1, 1318), (217, 1324), (213.8, 1330), (210.6, 1336),
-           (207.8, 1342), (205, 1348), (203.2, 1354), (201.7, 1360)]]
-GUIDE_W = 0.30 / S
+# the three purple light guides as one outline (chevrons pointing in, converging at the foot). Each
+# guide's edges were measured per row (half-maximum of the purple's colour cast), widened to 0.32 mm
+# where narrower (measured across the guide, not the row) and moved apart where needed (the top ends
+# to the right, lower down outwards to the walls) so 0.36 mm of black stays between them and 0.33 mm
+# to the intake's edge. Where that no longer fits the gaps close with round ends, as the real guides
+# run together at the foot: the first gap at 1358 (on the car about 1392), the second at 1396 (1407).
+FOG_GUIDES = [(189.06, 1234.00), (190.03, 1241.00), (192.77, 1257.00), (193.27, 1261.00),
+              (193.45, 1264.00), (193.43, 1267.00), (193.22, 1270.00), (192.85, 1273.00),
+              (192.14, 1277.00), (191.22, 1281.00), (185.83, 1300.00), (184.53, 1305.00),
+              (182.62, 1313.00), (181.54, 1317.00), (179.66, 1323.00), (174.57, 1338.00),
+              (171.53, 1348.00), (170.79, 1351.00), (170.43, 1353.00), (170.18, 1355.00),
+              (170.06, 1357.00), (169.99, 1366.00), (169.53, 1378.00), (169.46, 1382.00),
+              (169.64, 1387.00), (170.27, 1392.00), (170.88, 1395.00), (171.62, 1398.00),
+              (173.59, 1405.00), (176.28, 1414.00), (176.43, 1415.17), (176.88, 1416.25),
+              (177.60, 1417.19), (178.53, 1417.90), (179.62, 1418.35), (180.78, 1418.50),
+              (181.95, 1418.35), (183.04, 1417.90), (183.97, 1417.19), (184.69, 1416.25),
+              (185.14, 1415.17), (185.29, 1414.00), (187.72, 1407.00), (188.27, 1405.00),
+              (189.35, 1400.00), (190.27, 1397.00), (192.80, 1391.00), (195.51, 1384.00),
+              (197.19, 1380.00), (204.73, 1363.00), (208.09, 1356.00), (209.41, 1353.00),
+              (215.90, 1335.00), (217.43, 1331.00), (219.11, 1327.00), (221.55, 1322.00),
+              (224.89, 1316.00), (229.06, 1309.00), (235.87, 1298.00), (239.28, 1292.00),
+              (240.77, 1289.00), (241.96, 1286.00), (242.49, 1284.00), (242.78, 1282.00),
+              (242.82, 1281.00), (242.69, 1279.00), (242.05, 1276.00), (241.04, 1273.00),
+              (237.07, 1263.00), (235.31, 1258.00), (231.23, 1245.00), (229.98, 1240.00),
+              (229.84, 1238.96), (229.44, 1237.99), (228.80, 1237.15), (227.96, 1236.51),
+              (226.99, 1236.11), (225.95, 1235.97), (224.91, 1236.11), (223.94, 1236.51),
+              (223.11, 1237.15), (222.47, 1237.99), (222.06, 1238.96), (221.93, 1240.00),
+              (223.54, 1247.00), (226.77, 1258.00), (229.01, 1264.00), (232.86, 1273.00),
+              (233.60, 1275.00), (234.20, 1277.00), (234.61, 1279.00), (234.75, 1281.00),
+              (234.57, 1283.00), (234.10, 1285.00), (233.38, 1287.00), (232.50, 1289.00),
+              (230.44, 1293.00), (228.68, 1296.00), (222.96, 1305.00), (219.93, 1310.00),
+              (214.20, 1320.00), (211.62, 1325.00), (209.95, 1329.00), (207.72, 1335.00),
+              (201.55, 1353.00), (200.26, 1356.00), (197.73, 1361.00), (195.29, 1367.00),
+              (191.28, 1376.00), (188.31, 1383.00), (187.12, 1386.00), (186.09, 1389.00),
+              (185.55, 1391.00), (185.22, 1392.98), (184.85, 1393.89), (184.25, 1394.67),
+              (183.47, 1395.27), (182.56, 1395.64), (181.58, 1395.77), (180.60, 1395.64),
+              (179.69, 1395.27), (178.91, 1394.67), (178.31, 1393.89), (177.94, 1392.98),
+              (177.81, 1392.00), (178.01, 1390.00), (178.20, 1389.00), (179.10, 1386.00),
+              (182.27, 1378.00), (187.00, 1367.00), (189.35, 1361.00), (192.13, 1355.00),
+              (192.97, 1353.00), (199.00, 1335.00), (205.13, 1318.00), (207.42, 1312.00),
+              (210.72, 1304.00), (216.70, 1291.00), (218.38, 1287.00), (219.39, 1284.00),
+              (219.92, 1282.00), (220.44, 1279.00), (220.61, 1277.00), (220.64, 1275.00),
+              (220.53, 1273.00), (220.30, 1271.00), (219.80, 1268.00), (218.47, 1262.00),
+              (215.19, 1249.00), (212.44, 1236.00), (212.31, 1235.01), (211.92, 1234.08),
+              (211.31, 1233.28), (210.52, 1232.67), (209.59, 1232.29), (208.60, 1232.16),
+              (207.60, 1232.29), (206.68, 1232.67), (205.88, 1233.28), (205.27, 1234.08),
+              (204.89, 1235.01), (204.76, 1236.00), (207.59, 1250.00), (211.10, 1263.00),
+              (212.45, 1269.00), (212.91, 1272.00), (213.12, 1275.00), (212.97, 1278.00),
+              (212.44, 1281.00), (211.60, 1284.00), (210.51, 1287.00), (203.64, 1302.00),
+              (201.53, 1307.00), (198.35, 1315.00), (190.22, 1338.00), (185.18, 1354.00),
+              (185.04, 1355.04), (184.64, 1356.01), (184.00, 1356.84), (183.16, 1357.48),
+              (182.19, 1357.89), (181.15, 1358.02), (180.11, 1357.89), (179.14, 1357.48),
+              (178.31, 1356.84), (177.67, 1356.01), (177.27, 1355.04), (177.13, 1354.00),
+              (179.76, 1345.00), (182.27, 1337.00), (183.64, 1333.00), (186.94, 1324.00),
+              (189.46, 1316.00), (191.98, 1305.00), (195.35, 1293.00), (197.80, 1285.00),
+              (198.85, 1281.00), (199.53, 1278.00), (200.07, 1275.00), (200.80, 1269.00),
+              (200.98, 1266.00), (201.00, 1264.00), (200.73, 1260.00), (200.27, 1257.00),
+              (198.96, 1250.00), (196.89, 1238.00), (196.16, 1233.06), (195.80, 1232.19),
+              (195.23, 1231.44), (194.48, 1230.87), (193.61, 1230.51), (192.67, 1230.39),
+              (191.74, 1230.51), (190.86, 1230.87), (190.12, 1231.44), (189.54, 1232.19),
+              (189.18, 1233.06)]
+# the intake's recess (2.2) inside its rim (2.6): the outline 8 px in (0.37 mm, the rim's width on the
+# car), except where the guides run along the rim: there the floor between them would be thinner than
+# 0.3 mm, so it ends in a round end and the guides stand against the rim (the recess runs on 0.5 px
+# inside them, under the purple)
+FOG_RECESS = [(174.42, 1332.54), (175.71, 1332.26), (176.25, 1332.49), (176.57, 1332.98),
+              (176.58, 1333.48), (173.78, 1342.15), (172.01, 1348.12), (171.09, 1352.07),
+              (170.68, 1355.02), (170.53, 1358.00), (170.49, 1366.01), (169.98, 1380.00),
+              (169.96, 1383.00), (170.07, 1385.98), (170.60, 1390.91), (171.60, 1395.87),
+              (173.49, 1402.86), (176.75, 1413.82), (176.94, 1415.07), (177.41, 1416.12),
+              (177.93, 1416.79), (178.66, 1417.37), (179.71, 1417.84), (180.83, 1417.99),
+              (181.86, 1417.84), (182.82, 1417.43), (183.64, 1416.79), (184.31, 1415.86),
+              (184.65, 1414.99), (184.83, 1413.79), (187.25, 1406.84), (187.78, 1404.86),
+              (189.13, 1398.88), (190.19, 1395.83), (192.34, 1390.82), (195.04, 1383.82),
+              (196.73, 1379.80), (204.27, 1362.80), (208.54, 1353.79), (209.72, 1350.82),
+              (214.33, 1337.83), (216.97, 1330.82), (219.11, 1325.79), (220.58, 1322.77),
+              (221.20, 1321.60), (221.45, 1321.30), (222.09, 1321.07), (222.65, 1321.25),
+              (222.92, 1321.54), (223.27, 1322.24), (223.65, 1322.76), (224.12, 1323.19),
+              (224.81, 1323.59), (225.42, 1323.78), (226.06, 1323.85), (226.70, 1323.80),
+              (227.32, 1323.62), (228.28, 1323.02), (230.07, 1321.05), (232.61, 1318.59),
+              (235.22, 1316.45), (237.92, 1314.57), (240.61, 1312.91), (246.10, 1309.94),
+              (249.08, 1308.51), (252.19, 1307.20), (255.52, 1305.99), (261.57, 1304.26),
+              (264.67, 1303.54), (270.72, 1302.40), (276.57, 1301.56), (282.75, 1300.82),
+              (298.28, 1299.26), (322.26, 1297.36), (331.57, 1296.42), (335.53, 1295.93),
+              (336.30, 1295.72), (336.86, 1295.43), (337.36, 1295.04), (337.86, 1294.44),
+              (338.14, 1293.88), (338.35, 1293.10), (338.37, 1292.47), (338.28, 1291.84),
+              (337.92, 1290.97), (336.93, 1289.71), (335.64, 1288.47), (334.39, 1287.53),
+              (331.32, 1285.81), (321.36, 1281.07), (311.95, 1276.90), (306.51, 1274.74),
+              (263.67, 1258.88), (257.71, 1256.58), (251.83, 1253.95), (246.22, 1251.04),
+              (243.39, 1249.41), (236.99, 1245.34), (235.86, 1245.09), (234.73, 1245.24),
+              (233.70, 1245.78), (232.60, 1246.96), (232.15, 1247.11), (231.59, 1246.98),
+              (231.15, 1246.49), (230.76, 1245.15), (229.72, 1241.12), (229.33, 1239.05),
+              (228.97, 1238.21), (228.40, 1237.49), (227.67, 1236.94), (226.82, 1236.60),
+              (225.91, 1236.49), (224.42, 1236.77), (223.78, 1236.54), (223.46, 1236.05),
+              (223.39, 1235.11), (223.23, 1234.49), (222.95, 1233.91), (222.56, 1233.39),
+              (214.66, 1225.83), (210.19, 1221.69), (200.13, 1212.54), (195.00, 1208.09),
+              (194.05, 1207.39), (193.35, 1207.05), (192.42, 1206.87), (191.47, 1206.96),
+              (190.72, 1207.25), (190.08, 1207.70), (189.54, 1208.30), (189.19, 1208.96),
+              (187.70, 1212.93), (186.62, 1216.13), (184.94, 1222.10), (183.14, 1230.55),
+              (183.08, 1231.16), (183.15, 1232.26), (182.54, 1233.77), (181.33, 1240.48),
+              (176.92, 1269.10), (173.26, 1300.84), (171.76, 1316.29), (170.72, 1329.06),
+              (170.78, 1329.93), (171.04, 1330.69), (171.49, 1331.39), (172.08, 1331.93),
+              (172.81, 1332.33), (173.59, 1332.53)]
 WAVE_W = 0.40 / S                # wave grooves: widest (deep shadow)
 WAVE_W0 = 0.30 / S               # narrowest full width (faint shadow)
 WAVE_FAINT, WAVE_DEEP = 12, 30   # shadow depth (see WAVES) for no groove and for the widest
@@ -1035,7 +1121,6 @@ def spec():
     cubes = [box(*c, 2.0) for c in CUBES]
 
     # --- fog lamps and lower grille -----------------------------------------------------------------
-    guides = [capped(smooth_line(g), GUIDE_W) for g in GUIDES]
     o_clip = hull(offset(sm(opening), -1.5))        # bars, posts and fins run 1.5 px under the frame
     g_bars = [clip_convex(bar_band(b, G_BAR_W), o_clip) for b in G_BARS]
     bar_y = lambda k, x: interp(G_BARS[k], x)
@@ -1053,8 +1138,8 @@ def spec():
               for a in range(90, -1, -15)]
     trays[1] = [(330, top_y), (SIDE_WALL, top_y)] + corner + ROW2_STEP[::-1][2:] + \
         [(330, ROW2_STEP[0][1])]
-    # dark openings between the side panels and the posts: the middle row see-through, the upper and
-    # lower rows pockets down to the backing
+    # dark openings between the side panels and the posts: pockets down to the backing (the middle
+    # row was see-through; the owner had it closed)
     x0, x1 = SIDE_END, G_POSTS[0] - half + 1.5
     holes_open = [box(x0, 1390, x1, bar_y(0, x0) - 0.5, 0.01),
                   box(x0, bar_y(0, x0), x1, bar_y(1, x0), 0.01),
@@ -1129,20 +1214,20 @@ def spec():
         *[layer("Headlight chrome", "silver", BASE_TOP, 3.0, q) for q in both(SILVER)],
         *[layer("LED cube", "silver", BASE_TOP, 3.0, q) for c in cubes for q in both(c)],
         *[layer("Projector", "void", 0, 4.0, q) for q in both(eye)],
-        # fog lamp intakes 2.6 with purple light guides 2.8; the black band 2.8 round the lower
-        # grille: floor 2.0, bars 2.8, posts 2.4, see-through middle
+        # fog lamp intakes: rim 2.6, recess 2.2, the purple light guides 2.8 standing in it; then the
+        # black band 2.8 round the lower grille
         *sunk("Fog lamp intake L", 2.6, intake_l),
         *sunk("Fog lamp intake R", 2.6, intake_r),
-        *[layer("Light guide", "purple", BASE_TOP, 2.8, q) for g in guides for q in both(g)],
+        *[layer("Fog lamp recess", "void", 2.2, 4.0, q) for q in both(FOG_RECESS)],
+        *[layer("Light guide", "purple", BASE_TOP, 2.8, q) for q in both(FOG_GUIDES)],
         *sunk("Lower band", 2.8, band),
         *sunk("Lower grille", 2.0, opening),
-        # side panels 2.6, their louvre trays 2.2; dark openings (middle row see-through); then the
+        # side panels 2.6, their louvre trays 2.2; dark openings (pockets to the backing); then the
         # frame is put back round the opening, its channel cut 2.4, and the posts 2.6, core fins and
         # dividers 2.4 and bars 2.8 go in
         *[layer("Grille side", "black", BASE_TOP, 2.6, q) for q in both(side)],
         *[layer("Grille tray", "void", 2.2, 4.0, q) for t in trays for q in both(t)],
-        *[layer("Grille pocket", "void", BASE_TOP, 4.0, q) for h in holes_open[::2] for q in both(h)],
-        *[layer("Grille opening", "void", 0, 4.0, q) for q in both(holes_open[1])],
+        *[layer("Grille pocket", "void", BASE_TOP, 4.0, q) for h in holes_open for q in both(h)],
         layer("Lower frame", "black", 0, 2.8, band, holes=[opening]),
         *[layer("Band channel", "void", 2.4, 4.0, q) for q in (channel_l, channel_r)],
         *[layer("Grille post", "black", BASE_TOP, 2.6, mm(q)) for q in posts],
@@ -1160,6 +1245,6 @@ def spec():
     restore = tab_restore(tab, tab_fillets, layers[0]["outline"])
     layers.append(layer("Keyring tab (restored)", "black", 0, tab_top, restore, holes=[tab_hole]))
     for l in layers:                 # small curved inlays keep their curves
-        if l["name"] in ("Light guide", "Projector", "Grille wave", "LED cube", "Headlight chrome"):
+        if l["name"] in ("Light guide", "Fog lamp recess", "Projector", "Grille wave", "LED cube", "Headlight chrome"):
             l["tol"] = 0.002
     return {"name": "white_ev_wave_grille", "colors": colors, "layers": layers}

@@ -226,6 +226,16 @@ at 8x to 10x, brightened, before choosing how to draw it:
   opening as a hole. `offset(poly, d)` moves inwards for positive d.
 - Look at `tools/relief.py` before the hand-over: `thin_view` lists only areas longer than 0.6 mm
   and the height view does not show 0.2 mm engraving on the body colour.
+Owner's second review of it: the fog lamp light guides had been drawn as 0.30 mm strokes along traced
+centre lines, the outer two cut short, in a flat intake; the owner called them inaccurate. They are
+chevrons up to 0.5 mm wide that run together at the intake's foot, in a recess inside a rim. Now
+(`FOG_GUIDES`, `FOG_RECESS`): each guide's edges measured per row from the purple colour cast,
+widened to 0.32 mm across the guide (not along the row: slanted parts need more), moved apart where
+the gaps would be under 0.36 mm, and the gaps closed with round ends where the three no longer fit
+(as the real ones merge). The recess floor between a guide and the rim ends with a round end where
+it would be thinner than 0.3 mm; the guides then stand against the rim. Light guides that converge
+are one outline with gaps, not separate strokes. The lower grille's middle-row openings were
+see-through; the owner had them closed (pockets to the backing, like the other rows).
 
 ## House style
 
