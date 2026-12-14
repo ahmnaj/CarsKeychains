@@ -197,6 +197,16 @@ run past the side carve the keyring tab (a void cuts every earlier layer): `tab_
 tab and fillets back outside the finished silhouette as the last layer. A bar partly under a badge
 leaves a sliver of chrome: run it tangent to the badge or right through it. An inward offset of a
 lamp with a sharp corner (the fog lens) was an invalid solid: clean it with `tidy`.
+`cars/white_ev_wave_grille/car.py` is the twelfth (white EV with a sculpted wave grille panel, model
+not identified, 1598x2000 photo `reference/white_ev_wave_grille_front.jpg`, 0.046 mm per px): black
+hood strip, headlights with a silver chrome inset and LED cubes, purple light guides in the fog lamp
+intakes, a slatted lower grille see-through only in its middle channel, a charge port cover ring on the
+left only. New: the wave panel's troughs (tracked as centre lines) engraved 0.2 deep as tapered dashes
+(`lens`). The real troughs lie 0.4 to 0.6 mm apart, too close for a 0.45 mm dash and 0.3 mm of panel,
+so dashes are taken longest first and each new one is shortened, point by point along its tapered
+width, until it keeps 0.3 mm from every kept dash (33 dashes; checking only the dash ends left
+wedges). Note `thin_view` lists only areas longer than 0.6 mm. The hard edge from the lamp down the
+bumper is a 0.2 step (a hard edge inside one part), not a groove.
 
 ## House style
 
