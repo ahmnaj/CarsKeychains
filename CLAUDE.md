@@ -248,6 +248,18 @@ by rounding a stroke's corners (`rounded(stroke(...))`) self-intersects and the 
 cut came out empty: build the caps as arcs (`strip_along`).
 Owner's choice on the Prius 2006 (ask before repeating it elsewhere): no blank badge recess; the
 hood is left flat and the owner sticks the logo on top of the red body.
+`cars/hyundai_sonata_hybrid_2016/car.py` is the fourteenth (Hyundai Sonata Hybrid LF, silver in the
+photo, printed with a charcoal body at the owner's request; 1598x2000 photo
+`reference/hyundai_sonata_hybrid_front.jpg`, 0.047 mm per px). Chrome hexagonal grille surround (3.6)
+round a mesh of short grey bars (3.0) in staggered rows with hexagon pockets (2.0) between them
+(`mesh_parts`: rows and pitch fitted from the bar blobs, the pitch shrinking row by row as the grille
+narrows), a body-colour plate panel under the mesh, a black slot with two dividers in the surround's
+bottom, headlights with a chrome brow, projector ring round a see-through eye and an amber strip,
+fog intakes with a white LED row, slats and a chrome hook, and a lower slot with posts. Lessons: bars
+and cells cut by a slanted tangent beside the badge left tapering wedges of floor; cut them square
+(vertically or horizontally, `clear_of`) so they end 0.3 mm from the badge. Slats that fan out close
+their gaps at one end: check the gap at both ends (0.3 mm). A small round cover near a frame (tow
+hook cover) needs 0.3 mm of body to it: move it a fraction of a mm rather than leave a wedge.
 
 ## House style
 
