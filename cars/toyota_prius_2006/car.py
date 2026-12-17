@@ -17,7 +17,8 @@ with 3.2 steps, black housings and pockets, chrome and orange inlays.
   inlays, the chrome divider and the low beam reflector as one chrome inlay (`headlight_chrome`) with
   a see-through eye at the bulb.
 - Grille: two black slots (floor 2.0) under the hood's edge with the red bar between them (3.0).
-- Blank Toyota badge on the hood (black, 0.3 below the hood), drawn at the emblem's true height.
+- No badge recess (owner's choice for this car): the hood is left flat and the owner sticks the
+  Toyota logo on top of the red body.
 - Lower intake: black floor 2.0 with four black louvre slats and the rims along the top and bottom
   edges (2.6), three posts each side; round fog lamps as chrome lenses (`fog_chrome`, 3.0) with
   the projector as a black dot.
@@ -732,9 +733,6 @@ G_BAR = [(470, 1169.8, 1174.9), (485, 1171.3, 1177.5), (500, 1172.5, 1179.5), (5
          (650, 1183.3, 1193.0), (665, 1184.5, 1193.6), (680, 1185.3, 1194.7), (695, 1186.2, 1195.8),
          (710, 1187.0, 1197.0), (725, 1187.9, 1198.0), (740, 1188.5, 1199.1), (755, 1189.2, 1199.7),
          (770, 1189.8, 1200.5), (785, 1190.2, 1200.5), (CX, 1190.4, 1201.1)]
-# Toyota emblem: a blank badge in its outline, drawn at its true height (the hood leans back, so the
-# photo's oval is squashed: 94 x 56.5 px; the emblem is 1.47 times as wide as it is tall)
-BADGE = (CX, 1110.8, 47.0, 32.0)
 
 # lower intake: the edge of the black opening (per column along the top and bottom, per row round the
 # left end; both sides agree)
@@ -929,8 +927,6 @@ def spec():
         *[layer("Side marker", "orange", BASE_TOP, 3.0, mm(m)) for m in markers],
         *[layer("Reflector", "headlight_chrome", BASE_TOP, 3.0, mm(c)) for c in chrome],
         *[layer("Headlight eye", "void", 0, 4.0, mm(e)) for e in eyes],
-        # blank badge, 0.3 below the hood
-        *sunk("Badge", 3.1, mm(ellipse(*BADGE, n=96))),
         # grille: black slots 2.0 with the red bar 3.0 between them
         *sunk("Grille", 2.0, grille),
         layer("Grille bar", "body_red", BASE_TOP, 3.0, bar),
@@ -953,7 +949,7 @@ def spec():
     restore = tab_restore(tab, tab_fillets, layers[0]["outline"])
     layers.append(layer("Keyring tab (restored)", "black", 0, tab_top, restore, holes=[tab_hole]))
     for l in layers:                 # small round inlays keep their curves
-        if l["name"] in ("Headlight eye", "Badge", "Badge (space)", "Fog lamp lens", "Side marker",
+        if l["name"] in ("Headlight eye", "Fog lamp lens", "Side marker",
                          "Panel line tow hook cover", "Panel line tow hook cover (gap)"):
             l["tol"] = 0.002
     return {"name": "toyota_prius_2006", "colors": colors, "layers": layers}

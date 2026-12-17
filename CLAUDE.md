@@ -246,6 +246,8 @@ a lower intake with louvre slats at their real 0.9 mm pitch (0.35 mm slats on a 
 and bottom slats as rims along the edges), posts and chrome fog lenses. A strip with round ends made
 by rounding a stroke's corners (`rounded(stroke(...))`) self-intersects and the whole colour group's
 cut came out empty: build the caps as arcs (`strip_along`).
+Owner's choice on the Prius 2006 (ask before repeating it elsewhere): no blank badge recess; the
+hood is left flat and the owner sticks the logo on top of the red body.
 
 ## House style
 
