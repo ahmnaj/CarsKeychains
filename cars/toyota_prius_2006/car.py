@@ -26,6 +26,7 @@ Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm (see CLAUDE.md, Printa
 """
 import math
 import sys
+import numpy as np
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -654,6 +655,43 @@ SIL = [(CX, BOT), (760, 1541.5), (720, 1541.3), (680, 1540.5), (640, 1539.5), (6
        (231.8, 955), (233.8, 950), (235.8, 945), (237.8, 940), (239.8, 935), (241.3, 930),
        (242.7, TOP), (CX, TOP)]
 
+
+def fillet(pts, i, r, step=2.0):
+    """Round the corner pts[i] with an arc of radius r (px): the arc is tangent to the next edge
+    and to the chord back to the point on the polyline as far behind as the tangent length, and
+    replaces every point in between."""
+    P = np.array(pts[i], float)
+    d2 = np.subtract(pts[i + 1], P)
+    d2 /= np.hypot(*d2)
+    t, d1 = 0.0, np.subtract(pts[i - 1], P)
+    for _ in range(5):
+        d1 = d1 / np.hypot(*d1)
+        half = np.arccos(np.clip(d1 @ d2, -1, 1)) / 2
+        t = r / np.tan(half)
+        j, run = i, 0.0                       # walk back along the polyline by t
+        while run + np.hypot(*np.subtract(pts[j - 1], pts[j])) < t:
+            run += np.hypot(*np.subtract(pts[j - 1], pts[j]))
+            j -= 1
+        seg = np.subtract(pts[j - 1], pts[j])
+        Q = np.array(pts[j]) + seg * (t - run) / np.hypot(*seg)
+        d1 = Q - P
+    d1 = d1 / np.hypot(*d1)
+    bis = (d1 + d2) / np.hypot(*(d1 + d2))
+    C = P + bis * r / np.sin(half)
+    A, B = P + d1 * t, P + d2 * t
+    a0, a1 = np.arctan2(*(A - C)[::-1]), np.arctan2(*(B - C)[::-1])
+    da = (a1 - a0 + np.pi) % (2 * np.pi) - np.pi
+    n = max(3, int(abs(da) * r / step))
+    arc = [(float(C[0] + r * math.cos(a0 + da * k / n)), float(C[1] + r * math.sin(a0 + da * k / n)))
+           for k in range(n + 1)]
+    return list(pts[:j]) + arc + list(pts[i + 1:])
+
+
+# owner's request: the top corners rounded (R 2.5 mm), so the hood-fender lines leave through the
+# curve instead of the straight cut
+TOP_R = 2.5 / S
+SIL = fillet(SIL, len(SIL) - 2, TOP_R)
+
 # hood-fender line (darkest pixel per row; both sides agree to 0.4 px), from above the cut down into
 # the headlight's top edge
 HOOD_FENDER = [(272.5, 917), (271.0, 920), (269.9, 923), (268.7, 927), (267.8, 930), (266.9, 933),
@@ -777,7 +815,7 @@ LOWER_CREASE = [(234, 1472), (240, 1474.5), (246, 1477), (252, 1478.4), (258, 14
                 (680, 1505.2), (710, 1506), (740, 1506.8), (770, 1507.3), (CX, 1508)]
 
 LINES = {                           # name: (px line, how it ends)
-    "hood-fender line": (HOOD_FENDER, "top"),
+    "hood-fender line": (HOOD_FENDER, "edge"),
     "fender seam": (FSEAM, "edge"),
 }
 
