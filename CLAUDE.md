@@ -236,6 +236,16 @@ the gaps would be under 0.36 mm, and the gaps closed with round ends where the t
 it would be thinner than 0.3 mm; the guides then stand against the rim. Light guides that converge
 are one outline with gaps, not separate strokes. The lower grille's middle-row openings were
 see-through; the owner had them closed (pockets to the backing, like the other rows).
+`cars/toyota_prius_2006/car.py` is the thirteenth (red Prius XW20 facelift, 1598x2000 photo
+`reference/toyota_prius_2006_front.jpg`, 0.049 mm per px), built like the Camry 2006: headlights with an
+orange amber chamber, an orange side marker strip and a chrome reflector with a see-through eye, all
+cut from one inward offset of the lamp outline (`clip_half` by the divider lines); a grille of two
+black slots under the hood's front-edge groove (the red lip under the groove is 0.2 mm on the car and
+was widened to 0.3 by moving the slot's top down) with the red bar between them as its own red solid;
+a lower intake with louvre slats at their real 0.9 mm pitch (0.35 mm slats on a 2.0 floor, the top
+and bottom slats as rims along the edges), posts and chrome fog lenses. A strip with round ends made
+by rounding a stroke's corners (`rounded(stroke(...))`) self-intersects and the whole colour group's
+cut came out empty: build the caps as arcs (`strip_along`).
 
 ## House style
 
