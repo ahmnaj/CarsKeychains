@@ -20,7 +20,8 @@ pockets, white, chrome and orange inlays.
 - Grille: black opening 2.0 with the chrome surround (the arch and top bar, 3.6) and three chrome
   bars 3.4; the two driving lamps on it as chrome rims 3.9 round chrome lenses 3.4 with a black ring
   and bulb ring, each on a black bracket.
-- Blank badge 0.3 deep (3.1) in the shape of the winged badge, the roundel a true circle.
+- No badge recess (owner's choice, as on the MG3, Audi A4 and Prius 2006): the bonnet is left flat
+  and the owner sticks the logo on top of the green.
 - Bumper: orange indicators in black rings, the chrome strip (hooked lower bar and upper bar, 3.6)
   in a black frame 2.5, chrome fog lamp rings 3.4 round black lenses with see-through eyes, and the
   lower intake: a black diamond mesh 2.6 with see-through cells (drawn at 1.8x the real cell size,
@@ -806,15 +807,6 @@ SPOT_BULB = (566.5, 1155.0, 14.7)
 BRACKET = [(564, 1203), (582, 1203), (584, 1211), (590, 1213), (590, 1220), (557, 1220), (557, 1213),
            (562, 1211)]
 
-# blank badge: the winged badge's outline, the roundel a true circle as wide as it is (the photo's
-# is foreshortened to 0.88 of its height) and the wings stretched by the same factor; it sits 3.3 px
-# higher than on the car (centre 1092.8), so 0.3 mm of green stays between it and the grille
-BADGE_UP = 3.3
-BADGE = (CX, 1092.8 - BADGE_UP, 20.3)
-WING = [(x, y - BADGE_UP) for x, y in [(781.5, 1082.5), (770, 1082.2), (760, 1082.0)] +
-        [(755.0 + 3.1 * math.cos(math.radians(a)), 1085.0 + 3.1 * math.sin(math.radians(a)))
-         for a in range(-90, -271, -30)] + [(760, 1091.5), (768, 1097.5), (775, 1103), (784.2, 1106.7)]]
-
 # indicator: the lens (its edge fitted to a circle) in a black ring
 INDICATOR = (308.0, 1290.5, 28.0, 34.5)
 # bumper strip: the outer edge of the lower bar with its hook at the left end, the hook's top, the
@@ -986,14 +978,6 @@ def spec():
                           bulb=(circ(bx, by, SPOT_BULB[2], 64), circ(bx, by, SPOT_BULB[2] - MIN_W - 0.3, 64)),
                           bracket=BRACKET if not mirror else flip(BRACKET)))
 
-    # --- badge ----------------------------------------------------------------------------------
-    bxc, byc, brr = BADGE
-    a1 = math.degrees(math.atan2(WING[0][1] - byc, WING[0][0] - bxc))
-    a2 = math.degrees(math.atan2(WING[-1][1] - byc, WING[-1][0] - bxc))
-    badge_l = arc(bxc, byc, brr, -90, a1, 10)[:-1] + WING + \
-        arc(bxc, byc, brr, a2, 90, 10)[1:]
-    badge = sym(badge_l[::-1])
-
     # --- indicators, fog lamps -------------------------------------------------------------------
     ix, iy, ir, ih = INDICATOR
     fr, fl, fe = FOG[2:]
@@ -1062,8 +1046,6 @@ def spec():
               for x in sunk("Projector ring", 2.8, mm(r)) + [layer("Projector eye", "void", 0, 4.0, mm(e))]],
         ]
     layers += [
-        # badge
-        *sunk("Badge", 3.1, badge),
         # grille: black opening 2.0, chrome surround 3.6 and bars 3.4, the driving lamps on brackets
         *sunk("Grille", 2.0, opening),
         layer("Grille surround", "chrome", BASE_TOP, 3.6, sur),
@@ -1105,6 +1087,6 @@ def spec():
     layers.append(layer("Keyring tab (restored)", "black", 0, tab_top, restore, holes=[tab_hole]))
     for l in layers:                 # round parts keep their curves
         if any(w in l["name"] for w in ("Headlight", "Projector", "Bulb", "Driving lamp", "Indicator",
-                                        "Fog lamp", "Badge", "Mesh", "Intake bar")):
+                                        "Fog lamp", "Mesh", "Intake bar")):
             l["tol"] = 0.002
     return {"name": "mini_cooper_r50", "colors": colors, "layers": layers}

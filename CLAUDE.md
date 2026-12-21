@@ -270,6 +270,8 @@ a projector ring and the reflector's black wall came out thinner than 0.3 mm, so
 centres the rings run on to the wall (`seats`); a lamp's black ring is grown to 0.3 mm even where the
 car's is finer; a strip edge measured on one half must be read at `min(x, 2*CX - x)` or the mirrored
 half's mesh comes out lopsided.
+Owner's choice on the MINI (ask before repeating it elsewhere): no blank badge recess; the bonnet is
+left flat and the owner sticks the logo on top of the green body.
 
 ## House style
 
