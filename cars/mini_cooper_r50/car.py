@@ -12,8 +12,9 @@ body 3.6, black housings and pockets, white, chrome and orange inlays.
 - Painted parts are green: the clamshell bonnet (with the headlights in it) and the bumper face 3.6;
   the recessed band round the fog lamps and the lower intake 3.4.
 - White bonnet stripes: inlays through the green, flush at 3.6, from the cut to the grille.
-- Black plastic: the wheel-arch flares down both sides and the lower valance, one flat part at 3.4
-  (level with the tab; the owner found an extra step for the valance's underside odd).
+- Black plastic: the wheel-arch flares down both sides and the lower valance 3.4 (level with the
+  tab), and the bottom lip below the valance's fold standing 0.2 proud of it, 3.6 (the owner: up,
+  as on the car; its middle section reaches higher, with an S-bend near the intake's ends).
 - Grooves 0.40 mm (black floor 2.7): the bonnet's lower edge from side to side (it runs under the
   headlights and along the bottom of the grille), and the seam between each lower flare and the
   valance (black floor 3.0).
@@ -26,9 +27,11 @@ body 3.6, black housings and pockets, white, chrome and orange inlays.
   and the owner sticks the logo on top of the green.
 - Bumper: orange indicators in black rings, the chrome strip (hooked lower bar and upper bar, 3.8)
   in a black frame 2.7, chrome fog lamp rings 3.6 round black lenses with see-through eyes, and the
-  lower intake: a black diamond mesh 2.8 behind a chrome bar 3.6 in a black slot. The mesh (drawn at
-  1.8x the real cell size) fills the opening from end to end: whole cells see-through, cells cut by
-  the frame or the bar closed pockets down to the backing.
+  lower intake, measured column by column: a black frame 3.2 (a rim along the top, a ledge over
+  the chrome bar 3.6, a band under it and a wider band along the bottom that follows the round ends)
+  round two strips of diamond mesh 2.8. The mesh (drawn at 1.4x the real cell size, 0.4 mm webs)
+  runs from end to end, cut cleanly by the frame: see-through cells, closed at both ends where a
+  plate backs the real mesh and where the frame cuts a cell.
 Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm (see CLAUDE.md, Printable widths).
 """
 import math
@@ -839,11 +842,23 @@ I_BAR = [(416.5, 1429.2), (420, 1429.5), (450, 1431), (500, 1433.5), (550, 1435)
          (650, 1437.5), (700, 1438), (750, 1438.5), (CX, 1439)]
 I_BAR_W = 11.0
 # diamond mesh: the real cells are 18 x 16 px (0.87 x 0.78 mm, autocorrelation of the mesh), drawn
-# 1.8x as big (32 x 29 px) with 0.4 mm webs; two staggered rows in each strip (as the real mesh has
-# about 2.5), centred on each strip between the intake's edge and the bar, running on to both round
-# ends (the owner: the real mesh fills its opening from end to end)
-MESH_W, MESH_H = 32.0, 29.0
-SHUT_MIN = 0.3                  # smallest part of a cell kept as a pocket where the frame cuts it
+# 1.4x as big (25.2 x 22.4 px) with 0.4 mm webs: the smallest size whose see-through openings stay
+# 0.55 mm across, so each strip shows about 1.5 rows (the car's about 2). The intake's structure per
+# column (texture in a brightened crop, both sides agree to a pixel): a thin rim at the top, the upper
+# mesh, a flat ledge LEDGE px tall above the bar, the bar, a thin band, the lower mesh, and a frame
+# band LOW_RIM px tall along the bottom that follows the round ends. At both ends (x < END_X) a plate
+# backs the mesh: there its cells are closed.
+MESH_W, MESH_H = 18.0 * 1.4, 16.0 * 1.4
+LEDGE = 10.0
+LOW_RIM = 10.0
+END_X = 552.0
+# the valance's fold: the top edge of the bottom lip (steepest fall per column, both sides agree to
+# half a pixel); the lip's middle section reaches 7 px higher, with an S-bend at x 460 to 490
+FOLD = [(301, 1504), (320, 1505.7), (340, 1509), (360, 1511.5), (380, 1513.7), (400, 1515.8),
+        (420, 1518), (440, 1519.7), (455, 1520), (463, 1519.6), (470, 1517.3), (480, 1514.5),
+        (490, 1512.7), (500, 1512.2), (520, 1512.4), (540, 1513.3), (560, 1514.2), (580, 1515.2),
+        (600, 1516), (620, 1516.8), (640, 1517.3), (660, 1517.7), (680, 1518.2), (700, 1518.7),
+        (740, 1519.1), (780, 1519.4), (CX, 1519.4)]
 
 LINES = {                           # name: (px line, how it ends), for tools/ends_view.py
     "bonnet edge": (SEAM, "edge"),
@@ -852,45 +867,110 @@ LINES = {                           # name: (px line, how it ends), for tools/en
 LIFT = 0.2                          # every height above the backing raised by this (see spec())
 
 
-def mesh_cells(inner, bar_c, bar_half):
-    """The intake mesh as one diamond lattice MESH_W x MESH_H (webs WEB) that fills both strips from
-    end to end, as the real mesh does: its rows follow each strip's middle line (held straight past
-    x 480, where the round ends begin). Cells are clipped to the opening (`inner`, MIN_W inside it)
-    and kept MIN_W clear of the chrome bar. Whole cells are see-through; cells cut by the frame
-    or the bar are closed pockets if at least SHUT_MIN of a cell is left, otherwise dropped.
-    Returns (see-through cells, pockets)."""
+def cut_by(poly, f, keep_below):
+    """The part of a closed px polygon below (y > f(x)) or above a curve y = f(x) that crosses it
+    twice, closed along the curve."""
+    side = lambda q: (q[1] - f(q[0])) * (1 if keep_below else -1)
+    n = len(poly)
+    start = next(i for i in range(n) if side(poly[i]) > 0 >= side(poly[i - 1]))
+    pts = poly[start:] + poly[:start]
+
+    def cross(a, b):
+        lo, hi = 0.0, 1.0                       # a outside, b inside
+        for _ in range(40):
+            t = (lo + hi) / 2
+            q = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            lo, hi = (lo, t) if side(q) > 0 else (t, hi)
+        return (a[0] + (b[0] - a[0]) * hi, a[1] + (b[1] - a[1]) * hi)
+    out = [cross(pts[-1], pts[0])]
+    for i, q in enumerate(pts):
+        if side(q) <= 0:
+            out.append(cross(q, pts[i - 1]))
+            break
+        out.append(q)
+    xa, xb = out[-1][0], out[0][0]
+    k = max(2, int(abs(xb - xa) / 8))
+    out += [(xa + (xb - xa) * i / k, f(xa + (xb - xa) * i / k)) for i in range(1, k)]
+    return out
+
+
+def mesh_cells(strips):
+    """The intake mesh as one diamond lattice MESH_W x MESH_H (webs WEB) over both strips, its rows
+    following each strip's middle line. `strips`: for each, the strip, the same grown 1.5 px and
+    shrunk by MIN_W. A cell that crosses the strip's edge runs on under the frame (clipped to the
+    grown strip; the frame is put back over it), so the frame cuts it cleanly. A cell that stops
+    just short of the edge or grazes it along one of its sides (a side within 25 degrees of the
+    edge's direction, its middle within 1.5 MIN_W of it) has that side pushed out under the frame,
+    and a tip that just touches the edge is drawn out under it, so no hairline wedge or neck of mesh
+    and no sliver of cell is left. A cell of
+    which at least 3/4 shows is see-through, unless it is in an end (where a plate backs the mesh);
+    other cells are closed pockets if at least 1/5 of one shows and it is MIN_W wide, smaller ones
+    are left out. Returns (see-through cells, pockets)."""
     t = math.atan2(MESH_H / 2, MESH_W / 2)
     p = MESH_W / 2 - WEB / 2 / math.sin(t)
     q = MESH_H / 2 - WEB / 2 / math.cos(t)
     whole = 2 * p * q
-    top = lambda x: yat(INTAKE[:13], max(min(x, 2 * CX - x), 480))
-    bot = lambda x: yat(INTAKE[-13:], max(min(x, 2 * CX - x), 480))
     open_, shut = [], []
-    for strip in ("upper", "lower"):
-        for k in range(-40, 41):
+    for region, big, small in strips:
+        ys = lambda x: [y for (x0, y0), (x1, y1) in zip(region, region[1:] + region[:1])
+                        if min(x0, x1) <= x <= max(x0, x1) and x0 != x1
+                        for y in [y0 + (y1 - y0) * (x - x0) / (x1 - x0)]]
+        xs = [v[0] for v in region]
+        for k in range(-60, 61):
             xc = CX + k * MESH_W / 2
-            if strip == "upper":
-                mid = (top(xc) + bar_c(xc) - bar_half) / 2
-            else:
-                mid = (bar_c(xc) + bar_half + bot(xc)) / 2
-            for m in (-1, 0, 1):
+            if not min(xs) - MESH_W < xc < max(xs) + MESH_W:
+                continue
+            xm = min(max(xc, min(xs) + 40), max(xs) - 40)        # rows held straight round the ends
+            col = ys(xm)
+            mid = (min(col) + max(col)) / 2
+            for m in range(-3, 4):
                 yc = mid + (MESH_H / 4 if k % 2 else -MESH_H / 4) + m * MESH_H
                 d = [(xc - p, yc), (xc, yc - q), (xc + p, yc), (xc, yc + q)]
-                piece = clip_convex(inner, d)
-                if not piece:
+                seen = clip_convex(region, d)
+                if not seen:
                     continue
-                # clear of the bar: a straight cut along its edge (MIN_W off it) over the cell
-                sgn = -1 if strip == "upper" else 1
-                e = lambda x: (x, bar_c(x) + sgn * (bar_half + MIN_W))
-                a_, b_ = e(xc - p - 2), e(xc + p + 2)
-                piece = clip_half(piece, a_, b_, (xc, a_[1] + sgn * 50))
-                if len(piece) < 3:
-                    continue
-                f = area(piece) / whole
-                if f > 0.98:
-                    open_.append(d)
-                elif f >= SHUT_MIN:
-                    shut.append(tidy(piece))
+                f = area(seen) / whole
+                def wedge(a, b):
+                    v = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                    e0, e1 = min(zip(region, region[1:] + region[:1]), key=lambda e: seg_dist(v, *e))
+                    turn = abs(math.atan2(b[1] - a[1], b[0] - a[0]) - math.atan2(e1[1] - e0[1], e1[0] - e0[0]))
+                    turn = math.degrees(turn) % 180
+                    return seg_dist(v, e0, e1) < 1.5 * MIN_W and min(turn, 180 - turn) < 25
+                near = [i for i in range(4) if wedge(d[i], d[(i + 1) % 4])]
+                # a tip that just touches the edge (from 1 px inside, MIN_W / 2 for a cell with a side
+                # pushed out, to 2 px outside it) runs on
+                # MIN_W further, under the frame, so it leaves no neck of mesh or sliver of pocket
+                gap = lambda v: (1 if inside(v, region) else -1) * min(
+                    seg_dist(v, a, b) for a, b in zip(region, region[1:] + region[:1]))
+                reach = MIN_W / 2 if near else 1.0               # wider at the ends' pushed cells
+                tips = [i for i in range(4) if -2.0 < gap(d[i]) < reach] if inside((xc, yc), region) else []
+                if tips:
+                    d = list(d)
+                    for i in tips:
+                        u = _unit(d[i][0] - xc, d[i][1] - yc)
+                        d[i] = (d[i][0] + u[0] * MIN_W, d[i][1] + u[1] * MIN_W)
+                    seen = clip_convex(region, d)
+                    f = area(seen) / whole
+                if near:                                         # a side close along the edge
+                    d = list(d)
+                    for i in near:
+                        a, b = d[i], d[(i + 1) % 4]
+                        n = _unit(-(b[1] - a[1]), b[0] - a[0])
+                        if n[0] * (a[0] - xc) + n[1] * (a[1] - yc) < 0:
+                            n = (-n[0], -n[1])
+                        push = 1.5 * MIN_W + 1.5
+                        d[i] = (a[0] + n[0] * push, a[1] + n[1] * push)
+                        d[(i + 1) % 4] = (b[0] + n[0] * push, b[1] + n[1] * push)
+                    seen = clip_convex(region, d)
+                    f = area(seen) / whole
+                if area(seen) > 0.999 * area(d):
+                    piece = d
+                else:
+                    piece = tidy(clip_convex(big, d))
+                if f >= 0.75 and min(xc, 2 * CX - xc) >= END_X:
+                    open_.append(piece)
+                elif f >= 0.2 and width(seen) >= MIN_W:
+                    shut.append(piece)
     return open_, shut
 
 
@@ -949,7 +1029,10 @@ def spec():
 
     intake = sym(INTAKE)
     i_bar_line = I_BAR + flip(I_BAR)[1:]
-    px_polys = [outline, clad, body, *stripes, band, sur, opening, chrome_a, chrome_b, frame, intake]
+    # the bottom lip: below the fold, out to the silhouette
+    j = SIL.index(FOLD[0])
+    lip = sym(FOLD[::-1] + SIL[j - 1::-1])
+    px_polys = [outline, clad, body, *stripes, band, lip, sur, opening, chrome_a, chrome_b, frame, intake]
     tangents = vertex_tangents(px_polys)
     sm = lambda p: smooth_path(p, tangents)
 
@@ -1002,8 +1085,13 @@ def spec():
     bar = strip_along(smooth_line(i_bar_line), I_BAR_W, 10)
     slot = strip_along(smooth_line(i_bar_line), I_BAR_W + 2 * RIM_GAP, 10)
     bar_c = lambda x: yat(I_BAR, min(x, 2 * CX - x))
-    i_inner = offset(sm(intake), MIN_W)
-    cells, pockets = mesh_cells(i_inner, bar_c, I_BAR_W / 2)
+    i_sm = sm(intake)
+    ledge = lambda x: bar_c(x) - I_BAR_W / 2 - LEDGE                # the ledge's top over the bar
+    foot = lambda x: bar_c(x) + I_BAR_W / 2 + MIN_W                 # the band's foot under it
+    # each strip, the same grown 1.5 px (cells run on under the frame) and shrunk by MIN_W
+    mesh_up = [cut_by(offset(i_sm, MIN_W + g), lambda x: ledge(x) - g, False) for g in (0, -1.5, MIN_W)]
+    mesh_lo = [cut_by(offset(i_sm, LOW_RIM + g), lambda x: foot(x) + g, True) for g in (0, -1.5, MIN_W)]
+    cells, pockets = mesh_cells([mesh_up, mesh_lo])
 
     # --- panel lines -----------------------------------------------------------------------------
     seam_line = smooth_line(SEAM + flip(SEAM)[1:])
@@ -1031,8 +1119,10 @@ def spec():
         # painted body 3.4 with the white stripes through it
         layer("Body", "body_green", BASE_TOP, 3.4, body),
         *[layer("Bonnet stripe", "white", BASE_TOP, 3.4, s_) for s_ in stripes],
-        # black plastic: flares and valance one flat part 3.2 (3.4 after the lift, level with the tab)
+        # black plastic: flares and valance 3.2 (3.4 after the lift, level with the tab), the bottom
+        # lip standing 0.2 proud of the valance (the owner: up, as on the car)
         *sunk("Flares and valance", 3.2, clad),
+        layer("Bottom lip", "black", 0, 3.4, lip),
         # the recessed band round the fog lamps and the lower intake 3.2
         layer("Recessed band", "void", 3.2, 4.0, band),
         # panel lines before every part they run into, so each part fills its own shape again
@@ -1082,11 +1172,14 @@ def spec():
         *sunk("Bumper strip frame", 2.5, frame),
         layer("Bumper strip lower bar", "chrome", BASE_TOP, 3.6, chrome_a),
         layer("Bumper strip upper bar", "chrome", BASE_TOP, 3.6, chrome_b),
-        # lower intake: mesh 2.6 with see-through cells, chrome bar 3.4 in a black slot
+        # lower intake: the bar's slot 3.0 (where the bar runs on over the green), the mesh 2.6 with
+        # see-through cells and pockets, the frame 3.0 round both strips (the rim, the ledge over the
+        # bar, the band under it and the frame band along the bottom), the bar 3.4
+        *sunk("Intake bar slot", 3.0, mm(slot)),
         *sunk("Lower intake", 2.6, intake),
-        *sunk("Intake bar slot", 2.6, mm(slot)),
         *[layer("Mesh cell", "void", 0, 4.0, mm(c)) for c in cells],
         *[layer("Mesh pocket", "void", BASE_TOP, 4.0, mm(c)) for c in pockets],
+        layer("Intake frame", "black", 0, 3.0, intake, holes=[mm(mesh_up[0]), mm(mesh_lo[0])]),
         layer("Intake bar", "chrome", BASE_TOP, 3.4, mm(bar)),
     ]
     colors = {"black": [0.02, 0.02, 0.02], "body_green": [0.07, 0.24, 0.2],

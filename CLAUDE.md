@@ -279,6 +279,17 @@ looked odd. The intake mesh fills its opening from end to end (`mesh_cells`: who
 cells cut by the frame or the bar as pockets, at least 0.3 of a cell), not only whole cells with
 bare floor at the round ends. A lamp's bracket goes in before the bars it stands behind, so its
 void does not notch them.
+Owner's second review of the MINI: the bottom lip stands up, 0.2 proud of the valance (it is a chin
+that sticks out; its darker band is its front face, not an underside), traced per column with the
+S-bend of its middle section. The lower intake was studied again column by column (texture in a
+brightened crop): a thin rim on top, the upper mesh, a flat ledge 10 px tall over the bar, a thin
+band under the bar, the lower mesh, and a 10 px frame band along the bottom and round the ends; the
+mesh is backed by a plate at both ends (closed cells there). The mesh is one lattice at 1.4x the
+real cell (the smallest whose see-through openings stay 0.55 mm), cut cleanly by the frame: cells
+crossing the strip's edge run on under the frame, which is put back over them (`Intake frame`,
+the intake with both strips as holes); a cell whose side runs close along a curved edge has that
+side pushed out under it, and a tip that grazes the edge is drawn out under it (`mesh_cells`), so
+no hairline wedge or neck of mesh is left. `cut_by()` cuts a closed outline along a curve.
 
 ## House style
 
