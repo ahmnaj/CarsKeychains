@@ -5,27 +5,30 @@ white bonnet stripes, Union Jack roof and two driving lamps on the grille). Coor
 photo pixels of the left half (the car's right side); the right half is its mirror image. Both sides
 were measured and agree to about a pixel round the axis x = 799.
 
-Construction (house style): black backing 1.5 and keyring tab 3.4, green body 3.4, black housings and
-pockets, white, chrome and orange inlays.
-- Painted parts are green: the clamshell bonnet (with the headlights in it) and the bumper face 3.4;
-  the recessed band round the fog lamps and the lower intake 3.2.
-- White bonnet stripes: inlays through the green, flush at 3.4, from the cut to the grille.
-- Black plastic: the wheel-arch flares down both sides and the lower valance, 3.2, its underside
-  (below the fold that runs on from the flares' outer edge) 3.0.
-- Grooves 0.40 mm (black floor 2.5): the bonnet's lower edge from side to side (it runs under the
+Construction (house style), heights as printed (the owner's MINI review: the black flares and
+valance stand level with the keyring tab, so everything above the backing is LIFT = 0.2 higher than
+the heights written in spec(), which are the usual ones): black backing 1.5 and keyring tab 3.4, green
+body 3.6, black housings and pockets, white, chrome and orange inlays.
+- Painted parts are green: the clamshell bonnet (with the headlights in it) and the bumper face 3.6;
+  the recessed band round the fog lamps and the lower intake 3.4.
+- White bonnet stripes: inlays through the green, flush at 3.6, from the cut to the grille.
+- Black plastic: the wheel-arch flares down both sides and the lower valance, one flat part at 3.4
+  (level with the tab; the owner found an extra step for the valance's underside odd).
+- Grooves 0.40 mm (black floor 2.7): the bonnet's lower edge from side to side (it runs under the
   headlights and along the bottom of the grille), and the seam between each lower flare and the
-  valance (black floor 2.8).
-- Headlights: black ring 2.8 round a chrome bezel 3.6; inside it a chrome reflector 3.0 with the two
+  valance (black floor 3.0).
+- Headlights: black ring 3.0 round a chrome bezel 3.8; inside it a chrome reflector 3.2 with the two
   small projector lenses as see-through eyes in black rings and the bulb cap as a black ring.
-- Grille: black opening 2.0 with the chrome surround (the arch and top bar, 3.6) and three chrome
-  bars 3.4; the two driving lamps on it as chrome rims 3.9 round chrome lenses 3.4 with a black ring
-  and bulb ring, each on a black bracket.
+- Grille: black opening 2.2 with the chrome surround (the arch and top bar, 3.8) and three chrome
+  bars 3.6; the two driving lamps on it as chrome rims 4.1 round chrome lenses 3.6 with a black ring
+  and bulb ring, each on a black bracket 3.2 that stands behind the bars (the owner: no notch in them).
 - No badge recess (owner's choice, as on the MG3, Audi A4 and Prius 2006): the bonnet is left flat
   and the owner sticks the logo on top of the green.
-- Bumper: orange indicators in black rings, the chrome strip (hooked lower bar and upper bar, 3.6)
-  in a black frame 2.5, chrome fog lamp rings 3.4 round black lenses with see-through eyes, and the
-  lower intake: a black diamond mesh 2.6 with see-through cells (drawn at 1.8x the real cell size,
-  whole cells only) behind a chrome bar 3.4 in a black slot.
+- Bumper: orange indicators in black rings, the chrome strip (hooked lower bar and upper bar, 3.8)
+  in a black frame 2.7, chrome fog lamp rings 3.6 round black lenses with see-through eyes, and the
+  lower intake: a black diamond mesh 2.8 behind a chrome bar 3.6 in a black slot. The mesh (drawn at
+  1.8x the real cell size) fills the opening from end to end: whole cells see-through, cells cut by
+  the frame or the bar closed pockets down to the backing.
 Printed with a 0.2 mm nozzle: nothing thinner than 0.3 mm (see CLAUDE.md, Printable widths).
 """
 import math
@@ -748,11 +751,6 @@ CLAD_EDGE = [FLARE_TIP, (204, 1003), (201.5, 1010), (196, 1020), (193, 1030), (1
              (325, 1456.5), (337, 1462), (350, 1466), (375, 1471.5), (400, 1477), (425, 1481.5),
              (450, 1485.5), (475, 1490.5), (500, 1493.5), (525, 1495.5), (550, 1496.5), (575, 1498.5),
              (600, 1499.5), (650, 1501), (700, 1502.5), (750, 1503), (CX, 1503)]
-# the valance's fold: its lit front face turns under along this line (steepest fall per column, both
-# sides), which runs on from the flare's outer edge at the corner
-FOLD = [(301, 1504), (320, 1506.5), (340, 1509), (360, 1511.5), (380, 1513.5), (400, 1515.5),
-        (440, 1517), (500, 1517), (560, 1517), (620, 1517.5), (680, 1519), (740, 1519.5), (CX, 1519.5)]
-
 # the bonnet's lower edge: the dark gap under the headlights (darkest pixel per column, both sides
 # agree to half a pixel), on under the grille's bottom bar (the dark band's centre) to the centre
 SEAM = [(145, 1206), (160, 1208.5), (170, 1210), (180, 1212), (190, 1213.5), (200, 1215.5), (210, 1217.5),
@@ -842,43 +840,58 @@ I_BAR = [(416.5, 1429.2), (420, 1429.5), (450, 1431), (500, 1433.5), (550, 1435)
 I_BAR_W = 11.0
 # diamond mesh: the real cells are 18 x 16 px (0.87 x 0.78 mm, autocorrelation of the mesh), drawn
 # 1.8x as big (32 x 29 px) with 0.4 mm webs; two staggered rows in each strip (as the real mesh has
-# about 2.5), only whole cells, centred on each strip between the intake's edge and the bar
+# about 2.5), centred on each strip between the intake's edge and the bar, running on to both round
+# ends (the owner: the real mesh fills its opening from end to end)
 MESH_W, MESH_H = 32.0, 29.0
+SHUT_MIN = 0.3                  # smallest part of a cell kept as a pocket where the frame cuts it
 
 LINES = {                           # name: (px line, how it ends), for tools/ends_view.py
     "bonnet edge": (SEAM, "edge"),
     "flare-valance seam": (CLAD_SEAM, "edge"),
 }
+LIFT = 0.2                          # every height above the backing raised by this (see spec())
 
 
 def mesh_cells(inner, bar_c, bar_half):
-    """See-through diamonds of the intake mesh: openings of a lattice MESH_W x MESH_H (webs WEB),
-    two staggered rows per strip that follow each strip's middle line; only whole cells that stay
-    MIN_W inside the opening (`inner`) and MIN_W clear of the chrome bar."""
+    """The intake mesh as one diamond lattice MESH_W x MESH_H (webs WEB) that fills both strips from
+    end to end, as the real mesh does: its rows follow each strip's middle line (held straight past
+    x 480, where the round ends begin). Cells are clipped to the opening (`inner`, MIN_W inside it)
+    and kept MIN_W clear of the chrome bar. Whole cells are see-through; cells cut by the frame
+    or the bar are closed pockets if at least SHUT_MIN of a cell is left, otherwise dropped.
+    Returns (see-through cells, pockets)."""
     t = math.atan2(MESH_H / 2, MESH_W / 2)
     p = MESH_W / 2 - WEB / 2 / math.sin(t)
     q = MESH_H / 2 - WEB / 2 / math.cos(t)
-    top = lambda x: yat(INTAKE[:13], min(x, 2 * CX - x))
-    bot = lambda x: yat(INTAKE[-13:], min(x, 2 * CX - x))
-    cells = []
+    whole = 2 * p * q
+    top = lambda x: yat(INTAKE[:13], max(min(x, 2 * CX - x), 480))
+    bot = lambda x: yat(INTAKE[-13:], max(min(x, 2 * CX - x), 480))
+    open_, shut = [], []
     for strip in ("upper", "lower"):
         for k in range(-40, 41):
             xc = CX + k * MESH_W / 2
             if strip == "upper":
-                y0, y1 = top(xc), bar_c(xc) - bar_half
+                mid = (top(xc) + bar_c(xc) - bar_half) / 2
             else:
-                y0, y1 = bar_c(xc) + bar_half, bot(xc)
-            mid = (y0 + y1) / 2
-            yc = mid + (MESH_H / 4 if k % 2 else -MESH_H / 4)
-            d = [(xc - p, yc), (xc, yc - q), (xc + p, yc), (xc, yc + q)]
-            if not all(inside(v, inner) for v in d):
-                continue
-            if strip == "upper" and any(v[1] > bar_c(v[0]) - bar_half - MIN_W for v in d):
-                continue
-            if strip == "lower" and any(v[1] < bar_c(v[0]) + bar_half + MIN_W for v in d):
-                continue
-            cells.append(d)
-    return cells
+                mid = (bar_c(xc) + bar_half + bot(xc)) / 2
+            for m in (-1, 0, 1):
+                yc = mid + (MESH_H / 4 if k % 2 else -MESH_H / 4) + m * MESH_H
+                d = [(xc - p, yc), (xc, yc - q), (xc + p, yc), (xc, yc + q)]
+                piece = clip_convex(inner, d)
+                if not piece:
+                    continue
+                # clear of the bar: a straight cut along its edge (MIN_W off it) over the cell
+                sgn = -1 if strip == "upper" else 1
+                e = lambda x: (x, bar_c(x) + sgn * (bar_half + MIN_W))
+                a_, b_ = e(xc - p - 2), e(xc + p + 2)
+                piece = clip_half(piece, a_, b_, (xc, a_[1] + sgn * 50))
+                if len(piece) < 3:
+                    continue
+                f = area(piece) / whole
+                if f > 0.98:
+                    open_.append(d)
+                elif f >= SHUT_MIN:
+                    shut.append(tidy(piece))
+    return open_, shut
 
 
 def spec():
@@ -916,9 +929,6 @@ def spec():
     band = sym([(CX, 1386), (600, 1385.5), (592, 1378)] + CREASE[::-1] + [(fx + 20, 1368.5)] +
                arc(fx, fy, POCKET_R, -90, -180, 12)[1:] + arc(fx, fy, POCKET_R, 180, a_bot, 10)[1:] +
                [(300, 1460), (320, 1480), (500, 1508), (CX, 1512)])
-    # the valance's underside: below the fold (a void, so it may run past the silhouette)
-    under = FOLD + flip(FOLD)[1:] + [(2 * CX - 296, 1506), (2 * CX - 290, 1560), (290, 1560), (296, 1506)]
-    under = Px(under)
 
     hl_gap_l = rell(*HL_GAP)
     hl_lens_l = rell(*HL_LENS)
@@ -939,7 +949,7 @@ def spec():
 
     intake = sym(INTAKE)
     i_bar_line = I_BAR + flip(I_BAR)[1:]
-    px_polys = [outline, clad, body, *stripes, band, under, sur, opening, chrome_a, chrome_b, frame, intake]
+    px_polys = [outline, clad, body, *stripes, band, sur, opening, chrome_a, chrome_b, frame, intake]
     tangents = vertex_tangents(px_polys)
     sm = lambda p: smooth_path(p, tangents)
 
@@ -993,7 +1003,7 @@ def spec():
     slot = strip_along(smooth_line(i_bar_line), I_BAR_W + 2 * RIM_GAP, 10)
     bar_c = lambda x: yat(I_BAR, min(x, 2 * CX - x))
     i_inner = offset(sm(intake), MIN_W)
-    cells = mesh_cells(i_inner, bar_c, I_BAR_W / 2)
+    cells, pockets = mesh_cells(i_inner, bar_c, I_BAR_W / 2)
 
     # --- panel lines -----------------------------------------------------------------------------
     seam_line = smooth_line(SEAM + flip(SEAM)[1:])
@@ -1021,9 +1031,8 @@ def spec():
         # painted body 3.4 with the white stripes through it
         layer("Body", "body_green", BASE_TOP, 3.4, body),
         *[layer("Bonnet stripe", "white", BASE_TOP, 3.4, s_) for s_ in stripes],
-        # black plastic: flares and valance 3.2, the valance's underside 3.0
+        # black plastic: flares and valance one flat part 3.2 (3.4 after the lift, level with the tab)
         *sunk("Flares and valance", 3.2, clad),
-        layer("Valance underside", "void", 3.0, 4.0, under),
         # the recessed band round the fog lamps and the lower intake 3.2
         layer("Recessed band", "void", 3.2, 4.0, band),
         # panel lines before every part they run into, so each part fills its own shape again
@@ -1048,9 +1057,10 @@ def spec():
     layers += [
         # grille: black opening 2.0, chrome surround 3.6 and bars 3.4, the driving lamps on brackets
         *sunk("Grille", 2.0, opening),
+        # the lamps' brackets stand behind the bars (the owner: the bars are not cut by them)
+        *[x for sp in spots for x in sunk("Driving lamp bracket", 3.0, mm(sp["bracket"]))],
         layer("Grille surround", "chrome", BASE_TOP, 3.6, sur),
         *[layer("Grille bar", "chrome", BASE_TOP, 3.4, mm(b)) for b in bars],
-        *[x for sp in spots for x in sunk("Driving lamp bracket", 3.0, mm(sp["bracket"]))],
     ]
     for sp in spots:
         layers += [
@@ -1076,12 +1086,19 @@ def spec():
         *sunk("Lower intake", 2.6, intake),
         *sunk("Intake bar slot", 2.6, mm(slot)),
         *[layer("Mesh cell", "void", 0, 4.0, mm(c)) for c in cells],
+        *[layer("Mesh pocket", "void", BASE_TOP, 4.0, mm(c)) for c in pockets],
         layer("Intake bar", "chrome", BASE_TOP, 3.4, mm(bar)),
     ]
     colors = {"black": [0.02, 0.02, 0.02], "body_green": [0.07, 0.24, 0.2],
               "white": [0.961, 0.961, 0.961], "chrome": [0.957, 0.957, 0.957],
               "orange": [0.867, 0.486, 0.059]}
     layers = finish(layers)
+    # the owner (MINI review): the black flares and valance stand level with the keyring tab, so
+    # every part above the backing is LIFT higher than drawn above (body 3.6, flares 3.4, tab 3.4)
+    for l in layers:
+        if l["name"] == "Backing" or l["name"].startswith("Keyring tab"):
+            continue
+        l["z"] = [z + LIFT if z > BASE_TOP + 1e-6 else z for z in l["z"]]
     # the panel line end caps run on past the side into the tab: put it back outside the silhouette
     restore = tab_restore(tab, tab_fillets, layers[0]["outline"])
     layers.append(layer("Keyring tab (restored)", "black", 0, tab_top, restore, holes=[tab_hole]))

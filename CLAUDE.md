@@ -272,6 +272,13 @@ car's is finer; a strip edge measured on one half must be read at `min(x, 2*CX -
 half's mesh comes out lopsided.
 Owner's choice on the MINI (ask before repeating it elsewhere): no blank badge recess; the bonnet is
 left flat and the owner sticks the logo on top of the green body.
+Owner's review of the MINI: the black flares and valance stand level with the keyring tab, so
+every height above the backing was raised 0.2 (`LIFT`: body 3.6, black side parts 3.4 like the tab;
+ask before doing this on another car). The valance is one flat part: a 0.2 step for its underside
+looked odd. The intake mesh fills its opening from end to end (`mesh_cells`: whole cells see-through,
+cells cut by the frame or the bar as pockets, at least 0.3 of a cell), not only whole cells with
+bare floor at the round ends. A lamp's bracket goes in before the bars it stands behind, so its
+void does not notch them.
 
 ## House style
 
