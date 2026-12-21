@@ -23,8 +23,11 @@ body 3.6, black housings and pockets, white, chrome and orange inlays.
 - Grille: black opening 2.2 with the chrome surround (the arch and top bar, 3.8) and three chrome
   bars 3.6; the two driving lamps on it as chrome rims 4.1 round chrome lenses 3.6 with a black ring
   and bulb ring, each on a black bracket 3.2 that stands behind the bars (the owner: no notch in them).
-- No badge recess (owner's choice, as on the MG3, Audi A4 and Prius 2006): the bonnet is left flat
-  and the owner sticks the logo on top of the green.
+- Logo (owner's request for this car only): the winged badge without the MINI lettering, which
+  would be too small to print. Chrome wings 3.8 with one feather line (the lower feathers 3.6), a
+  roundel ring 3.8 round a black disc 3.6 where the lettering is; its own part (`logo_chrome`, same
+  chrome RGB) on the backing. Drawn 0.16 mm higher than on the car so 0.3 mm of green stays between
+  it and the grille surround.
 - Bumper: orange indicators in black rings, the chrome strip (hooked lower bar and upper bar, 3.8)
   in a black frame 2.7, chrome fog lamp rings 3.6 round black lenses with see-through eyes, and the
   lower intake, measured column by column: a black frame 3.2 (a rim along the top, a ledge over
@@ -808,6 +811,21 @@ SPOT_BULB = (566.5, 1155.0, 14.7)
 BRACKET = [(564, 1203), (582, 1203), (584, 1211), (590, 1213), (590, 1220), (557, 1220), (557, 1213),
            (562, 1211)]
 
+# logo (the owner asked for it on this car only, without the lettering, which would be too small):
+# the winged badge's outline (its dark edge line, per row and column), the roundel a true circle as
+# wide as it is (the photo's is foreshortened to 0.88 of its height) and the wings stretched by the
+# same factor. The chrome stays 1 px inside that edge line. Its rings are 2 to 3 px wide on the car:
+# here one chrome ring LOGO_RING wide round the black disc where the lettering is. The wings' feather
+# lines are 4 to 6 px apart: only the clearest one (y 1093 on the car) is drawn, as a 0.2 step down
+# to the lower feathers.
+BADGE_UP = 3.3                  # 0.16 mm higher than on the car: 0.3 mm of green stays above the grille
+BADGE = (CX, 1092.8 - BADGE_UP, 20.3)
+WING = [(x, y - BADGE_UP) for x, y in [(781.5, 1082.5), (770, 1082.2), (760, 1082.0)] +
+        [(755.0 + 3.1 * math.cos(math.radians(a)), 1085.0 + 3.1 * math.sin(math.radians(a)))
+         for a in range(-90, -271, -30)] + [(760, 1091.5), (768, 1097.5), (775, 1103), (784.2, 1106.7)]]
+LOGO_RING = 6.5
+FEATHER_Y = 1092.8 + (1093.0 - 1092.8) / 0.88 - BADGE_UP
+
 # indicator: the lens (its edge fitted to a circle) in a black ring
 INDICATOR = (308.0, 1290.5, 28.0, 34.5)
 # bumper strip: the outer edge of the lower bar with its hook at the left end, the hook's top, the
@@ -1071,6 +1089,18 @@ def spec():
                           bulb=(circ(bx, by, SPOT_BULB[2], 64), circ(bx, by, SPOT_BULB[2] - MIN_W - 0.3, 64)),
                           bracket=BRACKET if not mirror else flip(BRACKET)))
 
+    # --- logo ------------------------------------------------------------------------------------
+    bxc, byc, brr = BADGE
+    a1 = math.degrees(math.atan2(WING[0][1] - byc, WING[0][0] - bxc))
+    a2 = math.degrees(math.atan2(WING[-1][1] - byc, WING[-1][0] - bxc))
+    badge_l = arc(bxc, byc, brr, -90, a1, 10)[:-1] + WING + arc(bxc, byc, brr, a2, 90, 10)[1:]
+    badge = badge_l[::-1] + flip(badge_l[::-1])[1:-1]
+    logo = tidy(offset(badge, 1.0))
+    roundel = circ(bxc, byc, brr - 1.0, 128)
+    disc = circ(bxc, byc, brr - 1.0 - LOGO_RING, 96)
+    # the lower feathers: everything of the logo below the feather line (the roundel is put back)
+    feathers = [(bxc - 60, FEATHER_Y), (bxc + 60, FEATHER_Y), (bxc + 60, byc + brr + 3), (bxc - 60, byc + brr + 3)]
+
     # --- indicators, fog lamps -------------------------------------------------------------------
     ix, iy, ir, ih = INDICATOR
     fr, fl, fe = FOG[2:]
@@ -1145,6 +1175,12 @@ def spec():
               for x in sunk("Projector ring", 2.8, mm(r)) + [layer("Projector eye", "void", 0, 4.0, mm(e))]],
         ]
     layers += [
+        # logo: chrome 3.6, the lower feathers 3.4 (level with the green), the roundel 3.6 round a
+        # black disc 3.4 where the lettering is
+        layer("Logo", "logo_chrome", BASE_TOP, 3.6, mm(logo)),
+        layer("Logo lower feathers", "void", 3.4, 4.0, mm(feathers)),
+        layer("Logo roundel", "logo_chrome", BASE_TOP, 3.6, mm(roundel)),
+        *sunk("Logo centre", 3.4, mm(disc)),
         # grille: black opening 2.0, chrome surround 3.6 and bars 3.4, the driving lamps on brackets
         *sunk("Grille", 2.0, opening),
         # the lamps' brackets stand behind the bars (the owner: the bars are not cut by them)
@@ -1184,7 +1220,7 @@ def spec():
     ]
     colors = {"black": [0.02, 0.02, 0.02], "body_green": [0.07, 0.24, 0.2],
               "white": [0.961, 0.961, 0.961], "chrome": [0.957, 0.957, 0.957],
-              "orange": [0.867, 0.486, 0.059]}
+              "orange": [0.867, 0.486, 0.059], "logo_chrome": [0.957, 0.957, 0.957]}
     layers = finish(layers)
     # the owner (MINI review): the black flares and valance stand level with the keyring tab, so
     # every part above the backing is LIFT higher than drawn above (body 3.6, flares 3.4, tab 3.4)
@@ -1197,6 +1233,6 @@ def spec():
     layers.append(layer("Keyring tab (restored)", "black", 0, tab_top, restore, holes=[tab_hole]))
     for l in layers:                 # round parts keep their curves
         if any(w in l["name"] for w in ("Headlight", "Projector", "Bulb", "Driving lamp", "Indicator",
-                                        "Fog lamp", "Mesh", "Intake bar")):
+                                        "Fog lamp", "Mesh", "Intake bar", "Logo")):
             l["tol"] = 0.002
     return {"name": "mini_cooper_r50", "colors": colors, "layers": layers}

@@ -270,8 +270,11 @@ a projector ring and the reflector's black wall came out thinner than 0.3 mm, so
 centres the rings run on to the wall (`seats`); a lamp's black ring is grown to 0.3 mm even where the
 car's is finer; a strip edge measured on one half must be read at `min(x, 2*CX - x)` or the mirrored
 half's mesh comes out lopsided.
-Owner's choice on the MINI (ask before repeating it elsewhere): no blank badge recess; the bonnet is
-left flat and the owner sticks the logo on top of the green body.
+Owner's choice on the MINI (ask before repeating it elsewhere): no blank badge recess. After the
+reviews the owner asked for the logo on this car only (not on later cars): the winged badge without
+the lettering (too small to print), as its own part `logo_chrome` (chrome RGB): wings 3.8 with one
+feather line as a 0.2 step, a roundel ring 3.8 (a true circle) round a black disc 3.6 where the
+lettering is, moved up 0.16 mm so 0.3 mm of green stays between it and the grille surround.
 Owner's review of the MINI: the black flares and valance stand level with the keyring tab, so
 every height above the backing was raised 0.2 (`LIFT`: body 3.6, black side parts 3.4 like the tab;
 ask before doing this on another car). The valance is one flat part: a 0.2 step for its underside
