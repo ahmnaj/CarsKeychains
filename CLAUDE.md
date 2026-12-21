@@ -260,6 +260,16 @@ and cells cut by a slanted tangent beside the badge left tapering wedges of floo
 (vertically or horizontally, `clear_of`) so they end 0.3 mm from the badge. Slats that fan out close
 their gaps at one end: check the gap at both ends (0.3 mm). A small round cover near a frame (tow
 hook cover) needs 0.3 mm of body to it: move it a fraction of a mm rather than leave a wedge.
+`cars/mini_cooper_r50/car.py` is the fifteenth (green MINI Cooper R50 with white bonnet stripes and two
+driving lamps on the grille, 1598x2000 photo `reference/mini_cooper_r50_front.jpg`, 0.048 mm per px).
+Round lamps are ellipses fitted to edge pixels along their normals (`rell`; the headlights are tilted
+6.5 to 10 degrees); the stripes are white inlays through the green, so the bonnet prints as three green
+pieces; black arch flares and valance (3.2, underside 3.0) taken from the green's colour cast (G - R);
+a diamond mesh drawn 1.8x with two staggered rows of whole cells per strip. Lessons: chrome between
+a projector ring and the reflector's black wall came out thinner than 0.3 mm, so under the projectors'
+centres the rings run on to the wall (`seats`); a lamp's black ring is grown to 0.3 mm even where the
+car's is finer; a strip edge measured on one half must be read at `min(x, 2*CX - x)` or the mirrored
+half's mesh comes out lopsided.
 
 ## House style
 
