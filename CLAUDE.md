@@ -293,6 +293,14 @@ crossing the strip's edge run on under the frame, which is put back over them (`
 the intake with both strips as holes); a cell whose side runs close along a curved edge has that
 side pushed out under it, and a tip that grazes the edge is drawn out under it (`mesh_cells`), so
 no hairline wedge or neck of mesh is left. `cut_by()` cuts a closed outline along a curve.
+`cars/bmw_5_e60/car.py` is the sixteenth (BMW 5 Series E60, champagne beige, 895x1120 photo
+`reference/bmw_5_e60_front.png`, 0.092 mm per px), built on the F10's helpers: the hood line climbs the
+side of each lamp and leaves through the fender's shoulder, one crease runs from the hood's corner down
+past the kidneys (hood side and headlight strip 3.2), a 3.6 body-colour lip goes round the kidneys, and
+the lower intake is divided by body-colour struts. The kidney has six double slats; three on the right
+wear M-colour covers (`M_STRIPES`), one 0.93 mm strip each with a lower middle, on the 2.2 floor and
+0.15 mm short of the frame, as glue-ins. Washer covers left off, as on the F10. Lesson: the fender seam
+runs into the middle of the keyring tab here, so the `tab_patch` must stop short of the ring hole.
 
 ## House style
 
