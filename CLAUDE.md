@@ -15,6 +15,7 @@ pip install -r requirements.txt   # CadQuery; takes ~10 min on a fresh cloud mac
 - `reference/Mercedes1.stp` – the owner's original Inventor export (W124 Mercedes); `reference/mercedes_w124_front.jpg` the photo it was modeled from.
 - `keychain/geometry.py` – builds non-overlapping per-color bodies from a layer spec and exports STEP + STLs.
 - `keychain/parts.py` – helpers and the standard heights for authoring new cars.
+- `keychain/planar.py`, `keychain/shapes.py` – the 2D builder (`"planar": True`) and shapely helpers for new cars.
 - `tools/build.py <spec.json|car.py>` – build a car into `cars/<car>/out/` (STEP, one STL per color, `preview.png`).
 - `tools/extract_spec.py <in.stp> <out.json> --name <car>` – convert another Inventor STEP from the owner into a spec.
 - `tools/preview.py <step> <png>` – top-down color render. Always look at it before handing files over.
@@ -301,6 +302,18 @@ the lower intake is divided by body-colour struts. The kidney has six double sla
 wear M-colour covers (`M_STRIPES`), one 0.93 mm strip each with a lower middle, on the 2.2 floor and
 0.15 mm short of the frame, as glue-ins. Washer covers left off, as on the F10. Lesson: the fender seam
 runs into the middle of the keyring tab here, so the `tab_patch` must stop short of the ring hole.
+`cars/range_rover_velar/car.py` is the seventeenth (red Range Rover Velar R-Dynamic, 1790x2240 photo
+`reference/range_rover_velar_front.jpg`, 0.046 mm per px), and the first written with shapely
+(`keychain/shapes.py`: smoothing, offsets, clips, strokes, mesh cells, `Scale.layers`/`sunk`/`both`) and
+built with `keychain/planar.py` (spec key `"planar": True`). **Copy this one for new cars.** The planar
+builder paints the layers in 2D, extrudes each colour's slabs and fuses them, without 3D cuts: it joins
+crumbs to their neighbour and checks the exact volume. The old builder failed on this car (the face
+shares the silhouette with the backing) and needs minutes for a mesh of 60 cells; planar takes about a
+minute. Older cars keep the old builder. Seven silver grille bars, each a line of flats from a table of
+measured heights (`BARS`), neighbours pushed apart to keep their slots 0.3 mm; blank badge on the
+right-hand side of the grille; four copper blades as glue-ins with 0.16 mm clearance; the lower mesh at
+2.1x with whole cells see-through (`mesh`) and the oval radar cover on the right only. Left off: the
+RANGE ROVER lettering (strokes 0.23 mm), washer covers, sensors, and the bumper's soft reflections.
 
 ## House style
 

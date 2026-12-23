@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
+from keychain import planar  # noqa: E402
 from keychain.geometry import build, export, report  # noqa: E402
 import preview  # noqa: E402
 
@@ -32,7 +33,7 @@ def load(path):
 
 def main(path):
     spec = load(path)
-    bodies = build(spec)
+    bodies = planar.build(spec) if spec.get("planar") else build(spec)
     print(report(bodies))
     out = Path(path).parent / "out"
     step = export(spec, bodies, out)
