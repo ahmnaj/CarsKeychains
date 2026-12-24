@@ -310,10 +310,14 @@ builder paints the layers in 2D, extrudes each colour's slabs and fuses them, wi
 crumbs to their neighbour and checks the exact volume. The old builder failed on this car (the face
 shares the silhouette with the backing) and needs minutes for a mesh of 60 cells; planar takes about a
 minute. Older cars keep the old builder. Seven silver grille bars, each a line of flats from a table of
-measured heights (`BARS`), neighbours pushed apart to keep their slots 0.3 mm; blank badge on the
-right-hand side of the grille; four copper blades as glue-ins with 0.16 mm clearance; the lower mesh at
-2.1x with whole cells see-through (`mesh`) and the oval radar cover on the right only. Left off: the
+measured heights (`BARS`), neighbours pushed apart to keep their slots 0.3 mm; four copper blades as glue-ins with 0.16 mm clearance; the lower mesh at
+2.1x with whole cells see-through (`mesh`). Left off: the
 RANGE ROVER lettering (strokes 0.23 mm), washer covers, sensors, and the bumper's soft reflections.
+Owner's review of the Velar: both ovals (the blank badge in the grille and the radar cover in the lower
+mesh) were removed, so bars and mesh run on across them. Holes that ended flush at the frame looked as
+if they cut through it: clip mesh cells to the opening less a 0.31 mm web (`mesh(grow(net, -MIN_W), ...)`)
+so the frame's edge stays one clean line. The hood's two top corners, where it is cut off, are rounded
+(R2, `HOOD_R`) for a polished look; the owner adds the lettering and the plate in Bambu Studio.
 
 ## House style
 

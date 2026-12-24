@@ -17,11 +17,12 @@ Construction (house style): black backing 1.5 and keyring tab 3.4, red body 3.4.
   silver LED modules and the white light guides (the L, the ring, and the short bar beside the grille).
 - Grille: black floor 2.0, silver bars 3.2, silver surround 3.6, black frame 3.2. The bars are 0.31 mm
   wide (0.25 on the car) and moved up to 0.04 mm so the narrow slots between them stay 0.3 mm open.
-  Blank oval badge 2.9 on the right-hand side, where the car has it.
+  No badge recess (owner's review): the bars run on where the logo goes.
 - Fog lamp units 3.0 with a recess and white lamps; side intakes with a mesh and two copper blades.
   The blades are the fifth colour: each sits in a pocket down to 2.4 with 0.16 mm clearance all round.
 - Lower intake: the car's mesh drawn 2.1 times larger (its real webs are 0.1 mm), whole cells
-  see-through, cells cut by the frame closed; the radar cover is an oval on the right-hand side only.
+  see-through, cells cut at the ends closed, and a solid 0.31 mm web between every cell and the frame. The car's
+  oval radar cover is left out (owner's review): the mesh runs on.
 - Lower valance, bar and skid plate: black in steps from 2.6 to 3.4.
 Built with the planar builder (keychain/planar.py). Left off: the RANGE ROVER lettering (strokes 0.23 mm), washer covers and parking sensors.
 """
@@ -33,12 +34,13 @@ from shapely.geometry import LineString, box  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
 from keychain.parts import BASE_TOP, keyring_tab_ref  # noqa: E402
-from keychain.shapes import (Scale, closed, ellipse, grow, grow_round, hex_cell, opened, pieces,  # noqa: E402
+from keychain.shapes import (Scale, closed, grow, grow_round, hex_cell, opened, pieces,  # noqa: E402
                              poly, rounded, smooth_line, stroke)
 
 CX, BOT = 894.75, 1659.0        # symmetry axis and lowest point (px)
 S = 62.5 / 1353.0               # mm per photo pixel
 TOP = 990.0                     # where the hood is cut off (px)
+HOOD_R = 2.0 / S                # rounding of the hood's two top corners (owner's review)
 GROOVE_W = 0.40 / S
 MIN_W = 0.31 / S                # thinnest rib, wall or gap (6.7 px)
 CLEAR = 0.16 / S                # clearance round the glued-in blades
@@ -108,7 +110,6 @@ BARS = [[1103.5, 1112, 1103, 1111, 1102, 1110, 1100, 1106],
         [1186, 1195, 1186, 1194.4, 1185, 1192, 1181, 1187.6],
         [1216.6, 1207.6, 1216, 1206.6, 1214.6, 1204.8, 1210, 1200],
         [1228, 1236.4, 1227.6, 1235.4, 1225.6, 1231, 1222, 1228]]
-BADGE = (1138.5, 1177.9, 32.0, 16.1)                   # right side only
 
 # --- bumper --------------------------------------------------------------------
 # its first 3 mm run up to 0.15 mm low, so its upper edge carries on from the fog lamp unit's
@@ -160,7 +161,6 @@ BAR_LOW = [(CX, 1620.4), (700, 1620.4), (520, 1620.4), (490, 1620), (478, 1617),
 SKID = [(290, 1609), (304, 1612.4), (340, 1615.6), (370, 1620), (400, 1625.6), (440, 1632), (480, 1635.6), (530, 1637.8),
         (572, 1640.6), (572, 1670), (290, 1670)]
 VALANCE_SEAM = [(404.6, 1602), (402.8, 1609), (404, 1616), (409, 1626), (411, 1630)]
-RADAR = (1217.5, 1504.5, 48.6, 25.0)                   # right side only
 
 LINES = {                                              # for tools/ends_view.py
     "fender seam": (FENDER_SEAM, "edge"), "bumper line": (BUMPER_LINE, "parts"),
@@ -193,8 +193,7 @@ def grille_bars():
 
 
 def mesh(region, cells, whole=0.85, least=0.33):
-    """Cut a mesh region into cells: (open cells, closed cells cut by the edge, strips along the
-    edge too thin to print, which become part of the frame)."""
+    """The cells inside a region: (open cells, closed cells cut by its edge)."""
     through, closed_ = [], []
     for c in cells:
         for p in pieces(opened(c.intersection(region), MIN_W)):
@@ -202,15 +201,13 @@ def mesh(region, cells, whole=0.85, least=0.33):
                 through.append(p)
             elif p.area >= least * c.area:
                 closed_.append(p)
-    cut = unary_union(through + closed_)
-    left = region.difference(cut)
-    thin = [p for p in pieces(left.difference(opened(left, MIN_W - 0.3).buffer(0.2)), 1.5)
-            if p.distance(region.exterior) < 0.5]
-    return unary_union(through), unary_union(closed_), unary_union([p.buffer(0.4) for p in thin])
+    return unary_union(through), unary_union(closed_)
 
 
 def spec():
     outline = half(SIL)
+    cut = outline.difference(outline.buffer(-HOOD_R).buffer(HOOD_R, quad_segs=24))
+    outline = outline.difference(unary_union([p for p in pieces(cut, 5.0) if p.bounds[1] < TOP + 1]))
     o = lambda g: g.intersection(outline)              # black floors stop at the silhouette
     both, L, sunk = PX.both, PX.layers, PX.sunk
     out_mm = PX.mm(outline.exterior.coords[:-1])
@@ -242,11 +239,8 @@ def spec():
     frame = face.difference(both(lamp)).difference(chrome_out).intersection(below)
     chrome = chrome_out.difference(chrome_in).intersection(below)
     opening = face.intersection(grow(chrome_in, 1.5)).intersection(below.union(box(526, 1080, FAR - 526, 1200)))
-    badge = ellipse(*BADGE)
     bars = []
-    for i, ln in enumerate(grille_bars()):
-        if i in (3, 4):                                 # these two run flat into the badge
-            ln = [(x, y) for x, y in ln if not 1110 < x < 1167]
+    for ln in grille_bars():
         bars.append(LineString(ln).buffer(MIN_W / 2, cap_style="flat", join_style="mitre"))
     bars = unary_union(bars).intersection(opening)
 
@@ -270,26 +264,25 @@ def spec():
     pockets = [grow_round(b, CLEAR) for b in blades]
     under = [unary_union([p, poly([(x, y + 3.4) for x, y in p.exterior.coords[:-1]])]) for p in pockets]
     side_bars = opened(side_bars.difference(unary_union(under)), MIN_W)
-    side_room = side_mesh.difference(side_bars.buffer(0.5)).difference(unary_union(under))
+    side_room = grow(side_mesh, -MIN_W).difference(side_bars.buffer(0.5)).difference(unary_union(under))
     P, R, cells = 42.0, 22.4, []
     for x0, y0, slope, rows in SIDE_ROWS:               # rows run along the edge above them
         cells += [hex_cell(x0 + P / 2 * i, y0 + R / 2 * j + slope * P / 2 * i, 28, 8, 9, slope)
                   for j in range(rows) for i in range(8) if (i + j) % 2 == 0]
     side_cells = []
     for room in pieces(side_room, 60):
-        a, b, _ = mesh(room, cells, least=0.5)
+        a, b = mesh(room, cells, least=0.5)
         side_cells += [a, b]
     side_cells = unary_union(side_cells)
     strip = o(poly(smooth_line(STRIP[:5]) + smooth_line(STRIP[5:])))
 
     # --- lower intake and valance --------------------------------------------------------------------------
     low = half(LOW_OPEN)
-    radar = ellipse(*RADAR)
-    net = grow(low, -7.0).intersection(half([(CX, 1400), (380, 1400)] + MESH_LOW)).difference(radar)
-    P, R = 56.0, 28.0
-    cells = [hex_cell(CX + P / 2 * i, 1466.5 + R / 2 * j, 36, 12, 14)
-             for i in range(-18, 19) for j in range(-1, 11) if (i + j) % 2 == 0]
-    through, closed_cells, thin = mesh(net, cells)
+    net = grow(low, -7.0).intersection(half([(CX, 1400), (380, 1400)] + MESH_LOW))
+    P, R = 56.0, 27.4
+    cells = [hex_cell(CX + P / 2 * i, 1475.3 + R / 2 * j, 36, 12, 14)
+             for i in range(-18, 19) for j in range(8) if (i + j) % 2 == 0]
+    through, closed_cells = mesh(grow(net, -MIN_W), cells)    # a solid web all along the frame
     vt = smooth_line(VALANCE_TOP)
     valance = half([(CX, 1592.7), (429.5, 1592.7)] + vt[::-1] + [(200, 1700), (CX, 1700)]).difference(low).union(
         half([(CX, 1592), (445, 1609), (445, 1700), (CX, 1700)]).difference(low))
@@ -333,7 +326,7 @@ def spec():
         *L("Lower bumper", "black", 0, 3.0, lower.difference(through)),
         *L("Lower bumper (space)", "void", 3.0, 4.0, valance.union(low)),
         *L("Lower intake frame (space)", "void", 2.8, 4.0, low),
-        *L("Lower intake mesh (space)", "void", 2.2, 4.0, net.difference(thin).difference(through)),
+        *L("Lower intake mesh (space)", "void", 2.2, 4.0, net.difference(through)),
         *L("Lower intake closed cell", "void", 1.5, 4.0, closed_cells),
         *L("Valance hollow", "void", 2.6, 4.0, spear),
         *L("Valance seam", "void", 2.6, 4.0, vseam),
@@ -342,7 +335,6 @@ def spec():
         *L("Bumper bar", "black", 0, 3.4, bar),
         # inlays
         *L("Grille bar", "silver", BASE_TOP, 3.2, bars),
-        *sunk("Badge", 2.9, badge),
         *L("Grille surround", "silver", BASE_TOP, 3.6, chrome),
         *L("Headlight module", "silver", 2.0, 2.8, both(modules)),
         *L("Headlight light guide", "white", 2.0, 3.0, both(guides)),
