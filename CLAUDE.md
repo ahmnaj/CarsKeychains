@@ -318,6 +318,17 @@ mesh) were removed, so bars and mesh run on across them. Holes that ended flush 
 if they cut through it: clip mesh cells to the opening less a 0.31 mm web (`mesh(grow(net, -MIN_W), ...)`)
 so the frame's edge stays one clean line. The hood's two top corners, where it is cut off, are rounded
 (R2, `HOOD_R`) for a polished look; the owner adds the lettering and the plate in Bambu Studio.
+`cars/ford_f150_2015/car.py` is the eighteenth (white Ford F-150 2015, 1598x2000 photo
+`reference/ford_f150_front.jpg`, 0.050 mm per px; shapely + planar builder like the Velar). The owner sent
+their own Inventor model (`reference/Ford_F150.stp`) as the base: kept from it the stepped top edge (hood
+higher over the grille), the see-through headlight eyes, red tow hooks, the blank blue badge oval and the
+order of heights (raised 0.4 to a 3.4 tab); every shape was traced again. New: amber light guides, white
+frames round the eyes, bevelled grille bars over a slat mesh at its real pitch, silver badge ring, fog lamps, intake
+slats, valance ledge and the lower lip (the base stops above it, so this one is 33.7 mm tall). The
+badge (blue and silver) is a glue-in with 0.16 mm clearance. Lessons: a slat that runs half under a bar's edge
+leaves a hairline strip, so end it where it meets the bar; close the slots between a badge surround and the slats near
+it with a small plate. Left and right can be compared in seconds from the STLs' centre of mass
+(x = 0 for every colour but black), without cutting the STEP.
 
 ## House style
 
