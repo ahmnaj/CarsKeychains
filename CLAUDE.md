@@ -329,6 +329,16 @@ badge (blue and silver) is a glue-in with 0.16 mm clearance. Lessons: a slat tha
 leaves a hairline strip, so end it where it meets the bar; close the slots between a badge surround and the slats near
 it with a small plate. Left and right can be compared in seconds from the STLs' centre of mass
 (x = 0 for every colour but black), without cutting the STEP.
+`cars/toyota_highlander_2020/car.py` is the nineteenth (Toyota Highlander XU70, printed dark grey at the owner's
+request; 1598x2000 photo `reference/toyota_highlander_2020_front.jpg`, 0.048 mm per px; shapely + planar builder). Every grille
+blade is traced (`BLADES`, 3.0 high) and the fine ribs between them are 0.32 mm strokes at 2.5 (`RIBS`), each
+run into the corner of the next blade so the cells close as on the car. The gap round the grille chrome is a
+0.32 mm black groove (`channel`, an offset of the whole chrome outline). The crisp folds of the bumper are one 3.2 region: the
+scoop round the fog lamp that runs on as a ledge across the middle. The lamp chrome and the fog lamps are parts of
+their own (same chrome RGB), so the car prints with four filaments; the lower bumper stays black against the dark
+grey body. Tow hook covers are groove rings. Lessons: raising thin rib crumbs to the blades' height swallowed the
+ribs; drop the crumbs instead (`near`). Preview a spec in 2D (painting the layers into an image) while iterating:
+seconds instead of a two-minute build; run `ends_view.py` only after the build, it reads the finished files.
 
 ## House style
 
