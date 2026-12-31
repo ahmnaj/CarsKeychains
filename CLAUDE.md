@@ -349,7 +349,9 @@ higher left 0.2 mm step strips. No badge recess (as on the other Audis), washer 
 is on the left half only. Lessons: on a black car trace on a brightened copy (gamma 0.45) and overlay on that too. A thin
 rib clipped to the pocket it stands in shares the pocket's edge, and `planar.partition` could not close that cell: the
 pocket came out filled with no error. Let ribs run on under the parts beside them, and check in 2D that no cell of
-`partition` is cut by a layer's outline.
+`partition` is cut by a layer's outline. Mesh cells cut off along the plate of the intake's fin left a zero-width hair of black
+along the shared edge: the volume was right but the solid invalid, at every fuzzy value. Carve the cells on under the plate
+first and paint the plate over them. Look for points a slab's outline passes twice (seconds in 2D) before a build of minutes.
 
 ## House style
 

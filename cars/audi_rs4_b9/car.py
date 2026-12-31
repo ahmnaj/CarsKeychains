@@ -262,14 +262,17 @@ def spec():
     plate_l = smooth_line(PLATE_LEFT)
     plate = poly(plate_l + [(174, 1460)] + [(x + MIN_W, y) for x, y in ((165.6, 1421), (166, 1400), (167, 1370), (168.4, 1330),
                                                                        (170.4, 1290), (170.6, 1262), (170, 1244))])
-    channel = opened(side.intersection(poly([(100, 1244)] + plate_l + [(100, 1460)])), MIN_W)
+    channel = opened(side.intersection(poly([(100, 1244)] + [(x + 3, y) for x, y in plate_l] + [(100, 1460)])), MIN_W)
     # ribs run on under the rim and the plate (as high as they are): clipped to the channel they left a cell
     # that the planar builder could not close, and the channel came out filled
     ribs = unary_union([stroke([(126, y - 2.4), (160, y + 2.4)], MIN_W, smooth=False) for y in SIDE_RIBS])
     fog = ellipse(*FOG)
     bowl = ellipse(FOG[0], FOG[1], FOG[2] - 7.6, FOG[3] - 7.6)
-    right = side.intersection(poly([(170, 1244), (170, 1460), (460, 1460), (460, 1244)])).difference(plate).difference(grow(fog, MIN_W))
-    side_pockets = cells(right, net(SIDE_NODES, 12.4), 70.0)
+    right = side.intersection(poly([(170, 1244), (170, 1460), (460, 1460), (460, 1244)])).difference(grow(fog, MIN_W))
+    # cells and channel run on under the plate, which is put back over them: sharing its edge left a hair
+    # of zero width between them, and with it an invalid solid
+    side_pockets = cells(right.difference(plate.buffer(-4)), net(SIDE_NODES, 12.4), 70.0)
+    side_pockets = unary_union([p for p in pieces(side_pockets) if not opened(p.difference(plate), 0.93 * MIN_W).is_empty])
 
     # --- lower opening and splitter --------------------------------------------------------------------------------
     lower = half(smooth_line(LIP_LOW)[::-1] + [(236, 1540), (CX, 1540)], smooth=False)
@@ -315,10 +318,10 @@ def spec():
         *L("Grille cell", "void", 1.6, 4.0, pockets),
         # side intakes
         *sunk("Side intake mesh", 2.6, both(intake)),
-        *L("Side intake plate", "void", 2.2, 4.0, both(plate.intersection(side))),
         *L("Side intake channel", "void", 1.6, 4.0, both(channel)),
-        *L("Side intake rib", "black", 0, 2.2, both(ribs)),
         *L("Side intake cell", "void", 1.6, 4.0, both(side_pockets)),
+        *sunk("Side intake plate", 2.2, both(plate.intersection(side))),
+        *L("Side intake rib", "black", 0, 2.2, both(ribs)),
         *L("Side intake fin", "black", 0, 3.0, both(fin)),
         *sunk("Round lamp ring", 3.0, both(fog)),
         *L("Round lamp bowl", "void", 2.2, 4.0, both(bowl)),
