@@ -249,7 +249,7 @@ def spec():
     drl = unary_union([rounded(p, 1.2) for p in pieces(opened(drl, MIN_W), 60)])
     under = poly([(202, 1056), (236, 1062), (250, 1079), (262, 1081)] + smooth_line(SHELF) + [(450, 1200), (202, 1200)])
     chamber = opened(inner.intersection(under), MIN_W)
-    upper = opened(lamp.difference(gasket).difference(silver).difference(under).intersection(box(190, 1000, 480, 1200)), 0.5 * MIN_W)
+    upper = opened(lamp.difference(gasket).difference(silver).difference(under).intersection(box(194, 1000, 480, 1200)), 0.5 * MIN_W)
     module = unary_union([rounded(poly(m), 8.0) for m in MODULES])
     eyes = unary_union([rounded(grow(poly(m), -MIN_W), 4.0) for m in MODULES])
     vent = closed(VENT).difference(stroke(HOOD_LINE[-3:], GROOVE_W))

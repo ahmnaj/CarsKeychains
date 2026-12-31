@@ -54,7 +54,8 @@ def main(car_py, png, *window):
         ax.axis("off")
     for ax, (title, (px, py), r) in zip(axes.flat, spots):
         x, y, d = (px - car.CX) * car.S, (car.BOT - py) * car.S, r * car.S
-        near = [t for t in tris if abs(t[1][0][0] - x) < 2 * d + 3 and abs(t[1][0][1] - y) < 2 * d + 3]
+        near = [t for t in tris if all(min(p[i] for p in t[1]) < c + d and max(p[i] for p in t[1]) > c - d
+                                       for i, c in enumerate((x, y)))]     # long triangles too
         ax.add_collection(PolyCollection([t[1] for t in near], facecolors=[t[2] for t in near],
                                          edgecolors=[t[2] for t in near], linewidths=0.2))
         ax.set_xlim(x - d, x + d)
