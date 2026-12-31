@@ -339,6 +339,17 @@ their own (same chrome RGB), so the car prints with four filaments; the lower bu
 grey body. Tow hook covers are groove rings. Lessons: raising thin rib crumbs to the blades' height swallowed the
 ribs; drop the crumbs instead (`near`). Preview a spec in 2D (painting the layers into an image) while iterating:
 seconds instead of a two-minute build; run `ends_view.py` only after the build, it reads the finished files.
+`cars/audi_rs4_b9/car.py` is the twentieth (Audi RS 4 Avant B9 facelift, black, 1598x2000 photo
+`reference/audi_rs4_b9_front.jpg`, 0.0445 mm per px; shapely + planar builder). Body and trim are both black, so
+every shape is a height step: body 3.4 (`body_black`, its own part), 3.2 bands, 3.0 bevels round the grille and side
+intakes, mesh 2.6 on a 1.6 floor. The meshes are at the car's real pitch: the crossings were found with an X template
+on the high-passed photo (both sides agree to a pixel) and `net()` draws the webs from the table of crossings
+(`NODES`, `SIDE_NODES`): small diamonds in a column, level bars to the next column. Mesh and rim have one height; a rim 0.2
+higher left 0.2 mm step strips. No badge recess (as on the other Audis), washer covers, sensors and grille camera left off; the tow hook cover
+is on the left half only. Lessons: on a black car trace on a brightened copy (gamma 0.45) and overlay on that too. A thin
+rib clipped to the pocket it stands in shares the pocket's edge, and `planar.partition` could not close that cell: the
+pocket came out filled with no error. Let ribs run on under the parts beside them, and check in 2D that no cell of
+`partition` is cut by a layer's outline.
 
 ## House style
 
